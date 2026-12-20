@@ -33,7 +33,7 @@ def main(argv=None):
     df = det.pre.normalise_columns(pd.read_parquet(a.parquet))
     y = attack_mask(df[find_label(df)])
     kind = df["attack_type"].astype(str).to_numpy() if "attack_type" in df else None
-    s = det._scores(df[det.pre.features].to_numpy(np.float32))
+    s = det.decide(df[det.pre.features].to_numpy(np.float32))["decision_score"]
     flag = s >= det.threshold
     tp, fp = int((flag & y).sum()), int((flag & ~y).sum())
     rec, prec = tp / max(int(y.sum()), 1), tp / max(tp + fp, 1)

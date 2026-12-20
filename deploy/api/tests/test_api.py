@@ -20,6 +20,7 @@ def test_model_info(client):
     assert info["layer_sizes"] == [68, 64, 32, 16, 32, 64, 68]
     assert info["scorer"] == "log1p_norm_residual"
     assert info["calibrated"] and info["drift_monitoring"]
+    assert info["mode"] == "hybrid"
 
 
 def test_score_json(client, demo_bundle):
@@ -91,3 +92,27 @@ def test_api_key_enforced_when_set(client, demo_bundle, monkeypatch):
     assert client.post("/score", json=body, headers={"X-API-Key": "wrong"}).status_code == 401
     assert client.post("/score", json=body, headers={"X-API-Key": "s3cret"}).status_code == 200
     assert client.get("/health").status_code == 200  # health stays open
+
+
+def test_hybrid_columns(client, demo_bundle):
+    df = pd.read_csv(demo_bundle["sample_csv"])
+    labels = df.pop("Label").ne("BENIGN").to_numpy()
+    res = client.post("/score", json={"records": df.to_dict(orient="records")}).json()["results"]
+    row = res[0]
+    for col in ("anomaly_score", "benign_percentile", "attack_probability", "attack_percentile",
+                "prediction", "detected_by"):
+        assert col in row
+    flagged = [r for r in res if r["prediction"] == "suspicious"]
+    assert flagged and all(r["detected_by"] in {"autoencoder", "classifier", "both"} for r in flagged)
+    prob = np.array([r["attack_probability"] for r in res])
+    assert prob[labels].mean() > prob[~labels].mean()
+
+
+def test_autoencoder_only_bundle_still_works(demo_bundle):
+    from app.service import Detector
+
+    det = Detector(demo_bundle["ae_only_dir"])
+    out, summary = det.score_frame(pd.read_csv(demo_bundle["sample_csv"]).drop(columns=["Label"]))
+    assert summary["mode"] == "autoencoder"
+    assert "attack_probability" not in out and "detected_by" not in out
+    assert out["prediction"].isin(["suspicious", "likely_benign"]).all()

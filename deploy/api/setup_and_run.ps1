@@ -12,6 +12,7 @@
 
 param(
     [string]$Model   = "..\..\results_grouped\ae_federated_iid.pt",
+    [string]$Classifier = "",   # e.g. ..\..\results_hybrid\iid\clf_fedavg.pt for the hybrid bundle
     [string]$Preproc = "..\..\data\processed_grouped\preproc.joblib",
     [string]$Train   = "..\..\data\processed_grouped\train.parquet",
     [string]$Val     = "..\..\data\processed_grouped\val.parquet",
@@ -52,7 +53,9 @@ if ($LASTEXITCODE -ne 0) { throw "tests failed" }
 
 if ($Refreeze -or -not (Test-Path artifacts\bundle.json)) {
     Write-Host "== 3/5 freeze model into artifacts\" -ForegroundColor Cyan
-    & $ApiPy tools\fit_artifacts.py --model $Model --preproc $Preproc --train $Train --val $Val `
+    $clfArgs = @()
+    if ($Classifier) { $clfArgs = @("--classifier", $Classifier) }
+    & $ApiPy tools\fit_artifacts.py --model $Model --preproc $Preproc --train $Train --val $Val @clfArgs `
         --already-scaled yes --pre-transform signed_log1p --clip 5 --sample 0 `
         --scorer $Scorer --target-fpr $TargetFpr --name $Name
     if ($LASTEXITCODE -ne 0) { throw "fit_artifacts failed" }

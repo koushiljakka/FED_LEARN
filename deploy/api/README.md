@@ -15,34 +15,42 @@ FED LEARN\
     api\                                 <- this folder
 ```
 
-## Current model (in `artifacts\`, frozen 20 Dec 2026)
+## Current model (in `artifacts\`, v3.0 hybrid, frozen 20 Dec 2026)
 
-**FedAvg-IID V1 model** (`results_grouped\ae_federated_iid.pt`; 5 clients, 5 rounds, 3 local epochs) served with the
-**Phase 2 Log1p norm-residual scorer**. The threshold is set at **1% FPR on benign validation rows only**.
+**Hybrid federated detector.** It has two parts:
 
-| Grouped test split (547,392 rows, evaluated once) | V1 (MSE, p95) | **Deployed (Log1p, 1% val FPR)** |
-|---|---|---|
-| PR-AUC | 0.9527 | **0.9622** |
-| F1 | 0.8645 | **0.8705** |
-| Precision | 0.8830 | **0.9714** |
-| Recall | 0.8469 | 0.7886 |
-| False-positive rate | 4.98% | **1.03%** |
+- **Autoencoder:** the V1 FedAvg-IID model (`results_grouped\ae_federated_iid.pt`), trained on benign traffic only. It flags anything unusual, including unseen attacks.
+- **Classifier:** a FedAvg MLP (`results_hybrid\iid\clf_fedavg.pt`; 5 clients, 10 rounds, 2 local epochs). It recognises known attack families.
 
-The deployed version has about 5x fewer false alarms than V1, with slightly better F1.
+Each score becomes its percentile among benign validation flows. A flow is `suspicious` when
+the larger of the two percentiles passes the threshold. The threshold is set at **1% FPR on benign
+validation rows that the classifier never trained on** (the val_select half).
 
-How it was verified:
+| Grouped test (547,392 rows, evaluated once) | V1 AE (MSE, p95) | AE (Log1p, 1%) | **Hybrid (1%)** |
+|---|---|---|---|
+| PR-AUC | 0.9527 | 0.9622 | **0.9988** |
+| F1 | 0.8645 | 0.8705 | **0.9854** |
+| Recall | 0.847 | 0.789 | **0.993** |
+| False-positive rate | 4.98% | 1.03% | **1.00%** |
+| Bot / FTP-Patator / SSH-Patator | – | 0 / 0 / 0 | **0.77 / 0.99 / 0.93** |
 
-- Preprocessing (signed log1p, StandardScaler, clip ±5) and MSE scores match V1 `predict.py` on 2,000 raw Friday rows (`tests\test_parity.py`).
-- The full Friday-morning CSV (191,033 rows) scores in about 7 s, with 0.78% benign false alarms. 122 invalid rows come back `not_scored`.
+Every flagged row has a `detected_by` column (`autoencoder`, `classifier` or `both`), so you can
+see which part caught it.
 
-**Why V1 FedAvg-IID and not the v2 SecAgg+ model?** The 5-round Flower + SecAgg+ run (20 Dec) matches V1
-at the old p95 operating point (test PR-AUC 0.9521, F1 0.8682). At the deployed 1% FPR operating point, though,
-it scored lower on **validation**: F1 0.804 vs 0.871. The choice was made on validation, so V1 is the default.
-The SecAgg+ bundle is frozen in `artifacts_v2_secagg\` (grouped test, reporting only: PR-AUC 0.9589, F1 0.8049 at 1.01% FPR).
-To serve it instead: `$env:FLNIDS_ARTIFACTS = "$PWD\artifacts_v2_secagg"`, then start the API.
+**Limits:**
 
-**Known weakness at this operating point:** Bot, FTP/SSH-Patator and Web attacks have near-zero recall
-(per-attack recall is listed under `/model-info`). That's the next modelling target. It isn't a serving bug.
+- **Cross-day test** (train Mon–Wed, test Friday once; `hybrid\cross_day.py`): PR-AUC 0.889, F1 0.815, FPR 6.4%.
+  The classifier generalises DoS to DDoS, but not to never-seen Bot or PortScan.
+- The FPR under day shift rises above 1%. Watch `/drift` and re-calibrate on recent benign traffic.
+- Rare classes stay weak: Infiltration 0.44 and Web SQL injection 0.18 on test.
+
+The earlier autoencoder-only bundle is kept in `artifacts_ae_only\`, and the v2 SecAgg+ autoencoder in
+`artifacts_v2_secagg\`. To serve one of them, set `$env:FLNIDS_ARTIFACTS` to its folder before starting.
+
+How the hybrid was verified:
+
+- Autoencoder preprocessing and scores still match V1 `predict.py` (`tests\test_parity.py`).
+- The full Friday-morning CSV scores in about 8 s with 0.76% benign false alarms.
 
 ## Quick start (Windows)
 
@@ -63,6 +71,8 @@ To serve a different model, e.g. the v2 Flower + SecAgg+ model once its 5-round 
 
 ```powershell
 .\setup_and_run.ps1 -Refreeze -Model ..\..\v2\outputs\ae_fedavg_secagg.pt -Name fedavg-secagg-v2
+# hybrid (default bundle):
+.\setup_and_run.ps1 -Refreeze -Classifier ..\..\results_hybrid\iid\clf_fedavg.pt -Name hybrid-fedavg-iid
 ```
 
 `-Refreeze` rebuilds `artifacts\`. It fits the scorer, calibration, threshold and drift reference on benign
@@ -97,7 +107,9 @@ How the input is handled:
 
 - **`anomaly_score`**: the Phase 2 Log1p norm-residual score by default (MSE if frozen with `-Scorer mse`). Higher means less like normal traffic.
 - **`benign_percentile`**: the share of benign validation traffic that scored lower. 0.995 means "more unusual than 99.5% of normal flows". It is calibrated using benign traffic only and is **not** an attack probability.
-- **`prediction`**: `suspicious` if the score is at or above the threshold. The threshold is set on benign validation rows at the target FPR (1% by default).
+- **`attack_probability` / `attack_percentile`** (hybrid only): the federated classifier's output and its benign-validation percentile.
+- **`prediction`**: `suspicious` when the decision score (the max of the two percentiles in hybrid mode) is at or above the threshold. The threshold is set on benign validation rows at the target FPR (1% by default).
+- **`detected_by`** (hybrid only): which part flagged the row.
 
 ## Drift monitoring
 
@@ -135,7 +147,7 @@ CI (`.github/workflows/ci.yml`) runs the tests on every push, then builds the im
 
 ```
 app/      main.py (API) · service.py (bundle loader) · model.py · preprocess.py · scoring.py · drift.py
-tools/    fit_artifacts.py (freeze a model) · evaluate_bundle.py (one-time test report) · make_demo_artifacts.py (synthetic, tests)
+tools/    fit_artifacts.py (freeze a model; --classifier for hybrid) · evaluate_bundle.py (one-time test report) · make_demo_artifacts.py (synthetic, tests)
 tests/    test_core.py · test_api.py · test_parity.py (vs V1 predict.py)
 ```
 

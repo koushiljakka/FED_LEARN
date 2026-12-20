@@ -9,9 +9,9 @@ import numpy as np
 import pandas as pd
 
 from . import drift
-from .model import load_autoencoder
+from .model import load_autoencoder, load_classifier
 from .preprocess import Preprocessor
-from .scoring import Calibrator, residuals, score_from_residuals
+from .scoring import Calibrator, classifier_probs, residuals, score_from_residuals
 
 
 
@@ -41,6 +41,12 @@ class Detector:
         self.residual_scale = np.load(self.dir / rs) if rs else None
         cal = b.get("calibration_file")
         self.calibrator = Calibrator(np.load(self.dir / cal)) if cal else None
+        clf = b.get("classifier")
+        self.classifier = load_classifier(self.dir / clf["file"]) if clf else None
+        self.clf_calibrator = (Calibrator(np.load(self.dir / clf["calibration_file"]))
+                               if clf else None)
+        if self.classifier is not None and self.calibrator is None:
+            raise ValueError("hybrid bundle needs the autoencoder calibration_file too")
         self.threshold = float(b["threshold"])
         self.design_fpr = float(b.get("operating_point", {}).get("target_fpr", 0.05))
         ref = b.get("drift_reference_file")
@@ -53,36 +59,67 @@ class Detector:
         out = {k: self.bundle[k] for k in keep if k in self.bundle}
         out.update(n_features=len(self.pre.features), layer_sizes=self.model.sizes,
                    calibrated=self.calibrator is not None,
+                   mode="hybrid" if self.classifier is not None else "autoencoder",
                    drift_monitoring=self.drift_ref is not None)
         return out
 
     # --------------------------------------------------------------- scoring
-    def _scores(self, X: np.ndarray) -> np.ndarray:
+    def _ae_scores(self, X: np.ndarray) -> np.ndarray:
         res = residuals(self.model, X)
         return score_from_residuals(res, self.scorer, self.residual_scale, self.eps)
+
+    def decide(self, X: np.ndarray) -> dict[str, np.ndarray]:
+        """All per-row outputs for already-preprocessed rows; 'decision_score' is compared
+        with the threshold (AE score in autoencoder mode, max-percentile in hybrid mode)."""
+        out = {"anomaly_score": self._ae_scores(X)}
+        if self.calibrator is not None:
+            out["benign_percentile"] = self.calibrator.percentile(out["anomaly_score"])
+        if self.classifier is None:
+            out["decision_score"] = out["anomaly_score"]
+            return out
+        prob = classifier_probs(self.classifier, X)
+        out["attack_probability"] = prob
+        out["attack_percentile"] = self.clf_calibrator.percentile(prob)
+        out["decision_score"] = np.maximum(out["benign_percentile"], out["attack_percentile"])
+        return out
 
     def score_frame(self, df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         prep = self.pre.prepare(df)
         if prep.missing_columns:
             raise ValueError(f"Missing {len(prep.missing_columns)} required feature column(s): "
                              f"{prep.missing_columns[:10]}")
-        n = len(df)
-        scores = np.full(n, np.nan)
-        scores[prep.valid_mask] = self._scores(prep.X) if len(prep.X) else []
-        out = pd.DataFrame({"anomaly_score": scores})
-        if self.calibrator is not None:
-            pct = np.full(n, np.nan)
-            pct[prep.valid_mask] = self.calibrator.percentile(scores[prep.valid_mask])
-            out["benign_percentile"] = pct
-        pred = np.where(scores >= self.threshold, "suspicious", "likely_benign").astype(object)
-        pred[~prep.valid_mask] = "not_scored"
+        n, ok = len(df), prep.valid_mask
+        parts = self.decide(prep.X) if len(prep.X) else {}
+        out = pd.DataFrame(index=range(n))
+        for col in ("anomaly_score", "benign_percentile", "attack_probability", "attack_percentile"):
+            if col in parts or (len(prep.X) == 0 and col == "anomaly_score"):
+                full = np.full(n, np.nan)
+                if col in parts:
+                    full[ok] = parts[col]
+                out[col] = full
+        flag = np.zeros(n, bool)
+        if parts:
+            flag[ok] = parts["decision_score"] >= self.threshold
+        pred = np.where(flag, "suspicious", "likely_benign").astype(object)
+        pred[~ok] = "not_scored"
         out["prediction"] = pred
-        n_scored = int(prep.valid_mask.sum())
-        n_flag = int((pred == "suspicious").sum())
+        if self.classifier is not None and parts:
+            ae_hit = np.zeros(n, bool)
+            clf_hit = np.zeros(n, bool)
+            ae_hit[ok] = parts["benign_percentile"] >= self.threshold
+            clf_hit[ok] = parts["attack_percentile"] >= self.threshold
+            by = np.full(n, "", dtype=object)
+            by[flag & ae_hit & clf_hit] = "both"
+            by[flag & ae_hit & ~clf_hit] = "autoencoder"
+            by[flag & ~ae_hit & clf_hit] = "classifier"
+            out["detected_by"] = by
+        n_scored = int(ok.sum())
+        n_flag = int(flag.sum())
         summary = {"rows": n, "scored": n_scored, "not_scored": n - n_scored,
                    "suspicious": n_flag,
                    "flag_rate": round(n_flag / n_scored, 5) if n_scored else 0.0,
-                   "threshold": self.threshold, "scorer": self.scorer}
+                   "threshold": self.threshold, "scorer": self.scorer,
+                   "mode": "hybrid" if self.classifier is not None else "autoencoder"}
         return out, summary
 
     def drift_frame(self, df: pd.DataFrame) -> dict:
@@ -93,6 +130,6 @@ class Detector:
             raise ValueError(f"Missing feature columns: {prep.missing_columns[:10]}")
         if not len(prep.X):
             raise ValueError("No valid rows to check")
-        flags = self._scores(prep.X) >= self.threshold
+        flags = self.decide(prep.X)["decision_score"] >= self.threshold
         return drift.drift_report(self.drift_ref, prep.X, self.pre.features,
                                   float(flags.mean()), self.design_fpr)

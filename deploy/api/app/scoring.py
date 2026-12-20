@@ -8,6 +8,12 @@ Scorers
                            score = mean_j log1p( r_j^2 / (s_j + eps) )
                        Uses no attack labels.
 
+Hybrid (optional classifier in the bundle)
+  A federated MLP gives an attack probability. Each component is mapped to its
+  benign-validation percentile and the flow keeps the larger one:
+      hybrid = max(pct_AE(score), pct_MLP(prob))
+  The threshold on `hybrid` is its (1 - FPR) quantile on benign validation rows.
+
 Calibration
   The score is mapped to its percentile among benign validation scores
   (empirical CDF). This is monotone, 1-D and label-free, which follows the Phase 2
@@ -27,6 +33,14 @@ def residuals(model, X: np.ndarray, batch_size: int = 8192) -> np.ndarray:
         for i in range(0, len(X), batch_size):
             xb = torch.tensor(X[i:i + batch_size])  # copy: parquet arrays can be read-only
             out[i:i + batch_size] = (model(xb) - xb).numpy()
+    return out
+
+
+def classifier_probs(model, X: np.ndarray, batch_size: int = 65536) -> np.ndarray:
+    out = np.empty(len(X), dtype=np.float64)
+    with torch.no_grad():
+        for i in range(0, len(X), batch_size):
+            out[i:i + batch_size] = model(torch.tensor(X[i:i + batch_size])).numpy()
     return out
 
 

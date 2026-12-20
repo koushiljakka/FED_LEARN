@@ -32,10 +32,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from app import drift  # noqa: E402
-from app.model import load_autoencoder  # noqa: E402
+from app.model import load_autoencoder, load_classifier  # noqa: E402
 from app.preprocess import Preprocessor  # noqa: E402
-from app.scoring import (Calibrator, fit_residual_scale, residuals,  # noqa: E402
-                         score_from_residuals)
+from app.scoring import (Calibrator, classifier_probs, fit_residual_scale,  # noqa: E402
+                         residuals, score_from_residuals)
 
 LABEL_CANDIDATES = ("Label", "label", "y", "is_attack", "attack", "target")
 
@@ -56,7 +56,14 @@ def looks_scaled(X: np.ndarray) -> bool:
     return bool(np.mean((mu < 0.5) & (sd > 0.2) & (sd < 3.0)) > 0.8)
 
 
-def load_split(path: Path, pre: Preprocessor, scaled: str, sample: int, seed: int):
+def select_half(X: np.ndarray) -> np.ndarray:
+    """Same row-hash split as hybrid/hybrid_fl.py: True = val_select (not used to train the MLP)."""
+    h = pd.util.hash_pandas_object(pd.DataFrame(np.round(X, 5)), index=False).to_numpy()
+    return h % 2 == 1
+
+
+def load_split(path: Path, pre: Preprocessor, scaled: str, sample: int, seed: int,
+               only_select_half: bool = False):
     df = pre.normalise_columns(pd.read_parquet(path))
     label = find_label(df)
     y = attack_mask(df[label]) if label else np.zeros(len(df), bool)
@@ -64,6 +71,9 @@ def load_split(path: Path, pre: Preprocessor, scaled: str, sample: int, seed: in
     if missing:
         raise SystemExit(f"{path.name}: missing feature columns {missing[:5]}")
     X = df[pre.features].to_numpy(np.float64)
+    if only_select_half:
+        keep = select_half(df[pre.features].to_numpy(np.float32))
+        X, y = X[keep], y[keep]
     if sample and len(X) > sample:
         idx = np.random.default_rng(seed).choice(len(X), sample, replace=False)
         X, y = X[idx], y[idx]
@@ -100,6 +110,9 @@ def main(argv=None):
     ap.add_argument("--clip", type=float, default=None,
                     help="clip scaled features to [-c, c] (FED LEARN Preprocess.py uses 5)")
     ap.add_argument("--sample", type=int, default=300_000, help="max rows per split (0 = all)")
+    ap.add_argument("--classifier", type=Path, default=None,
+                    help="FedAvg MLP from hybrid/hybrid_fl.py -> hybrid bundle. Calibration then uses "
+                         "only the val_select half, which the MLP never trained on.")
     ap.add_argument("--name", default="fedavg-iid")
     ap.add_argument("--version", default="v2.0")
     ap.add_argument("--training-note", default="")
@@ -114,7 +127,8 @@ def main(argv=None):
 
     Xtr, ytr, tr_scaled, _ = load_split(a.train, pre, a.already_scaled, a.sample, a.seed)
     Xtr = Xtr[~ytr]
-    Xva, yva, va_scaled, va_label = load_split(a.val, pre, a.already_scaled, a.sample, a.seed + 1)
+    Xva, yva, va_scaled, va_label = load_split(a.val, pre, a.already_scaled, a.sample, a.seed + 1,
+                                               only_select_half=a.classifier is not None)
     print(f"train benign {len(Xtr):,} (pre-scaled={tr_scaled}); val {len(Xva):,} "
           f"(benign {int((~yva).sum()):,}, attack {int(yva.sum()):,}, label col={va_label})")
 
@@ -126,9 +140,24 @@ def main(argv=None):
 
     s_val = score_from_residuals(residuals(model, Xva), a.scorer, scale, a.eps)
     benign_val = s_val[~yva]
-    cal_ref = np.quantile(benign_val, np.linspace(0, 1, 20001))
+    grid = np.linspace(0, 1, 20001)
+    cal_ref = np.quantile(benign_val, grid)
     np.save(a.out / "calib_scores.npy", cal_ref)
-    threshold = Calibrator(benign_val).threshold_at_fpr(a.target_fpr)
+    clf_block = None
+    if a.classifier is None:
+        threshold = Calibrator(benign_val).threshold_at_fpr(a.target_fpr)
+    else:
+        clf = load_classifier(a.classifier)
+        prob = classifier_probs(clf, Xva)
+        clf_ref = np.quantile(prob[~yva], grid)
+        np.save(a.out / "clf_calib.npy", clf_ref)
+        shutil.copy2(a.classifier, a.out / "classifier.pt")
+        s_val = np.maximum(Calibrator(cal_ref).percentile(s_val), Calibrator(clf_ref).percentile(prob))
+        benign_val = s_val[~yva]
+        threshold = Calibrator(benign_val).threshold_at_fpr(a.target_fpr)
+        clf_block = {"file": "classifier.pt", "calibration_file": "clf_calib.npy",
+                     "layer_sizes": clf.sizes, "source": a.classifier.name,
+                     "note": "FedAvg MLP trained on the val_fit half; calibrated on val_select benign"}
 
     metrics = {"val_benign_fpr": float((benign_val >= threshold).mean())}
     if yva.any():
@@ -155,14 +184,17 @@ def main(argv=None):
         "scorer": a.scorer, "eps": a.eps,
         "residual_scale_file": "residual_scale.npy" if scale is not None else None,
         "calibration_file": "calib_scores.npy",
+        "classifier": clf_block,
         "threshold": threshold,
         "operating_point": {"name": f"benign_val_fpr_{a.target_fpr:g}", "target_fpr": a.target_fpr},
         "drift_reference_file": "drift_ref.json",
         "metrics": metrics,
         "training": {"source_model": a.model.name, "note": a.training_note},
-        "notes": ("Scores are anomaly scores, not attack probabilities. benign_percentile is "
-                  "the share of benign validation traffic scoring lower. Threshold picked "
-                  "from benign validation rows only."),
+        "notes": ("anomaly_score: autoencoder score (not a probability). benign_percentile: share "
+                  "of benign validation traffic with a lower autoencoder score. In hybrid mode, "
+                  "attack_probability comes from the federated MLP and a flow is flagged when "
+                  "max(benign_percentile, attack_percentile) >= threshold. Threshold picked from "
+                  "benign validation rows only."),
     }
     (a.out / "bundle.json").write_text(json.dumps(bundle, indent=2))
     print(f"threshold {threshold:.6f} -> wrote {a.out}")

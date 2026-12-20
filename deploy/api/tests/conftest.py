@@ -15,8 +15,10 @@ def demo_bundle(tmp_path_factory):
 
     work = tmp_path_factory.mktemp("demo")
     out = work / "artifacts"
-    make(["--work", str(work), "--out", str(out)])
-    return {"dir": out, "sample_csv": work / "sample_flows.csv"}
+    make(["--work", str(work), "--out", str(out), "--with-classifier"])
+    ae_only = work / "artifacts_ae_only"
+    make(["--work", str(work / "ae"), "--out", str(ae_only)])
+    return {"dir": out, "ae_only_dir": ae_only, "sample_csv": work / "sample_flows.csv"}
 
 
 @pytest.fixture(scope="session")

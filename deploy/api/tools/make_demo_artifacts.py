@@ -17,7 +17,7 @@ from sklearn.preprocessing import StandardScaler
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app.model import Autoencoder  # noqa: E402
+from app.model import Autoencoder, Classifier  # noqa: E402
 
 N_FEATURES = 68
 FEATURES = [f"feat_{i:02d}" for i in range(N_FEATURES)]
@@ -39,6 +39,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", type=Path, default=ROOT / "build" / "demo")
     ap.add_argument("--out", type=Path, default=ROOT / "artifacts")
+    ap.add_argument("--with-classifier", action="store_true", help="build a hybrid bundle")
     a = ap.parse_args(argv)
     a.work.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(42)
@@ -67,8 +68,23 @@ def main(argv=None):
     pd.DataFrame(Xte, columns=FEATURES).assign(
         Label=np.where(yte, "DDoS", "BENIGN")).to_csv(a.work / "sample_flows.csv", index=False)
 
+    extra = []
+    if a.with_classifier:
+        Zva = torch.tensor(scaler.transform(pd.DataFrame(Xva, columns=FEATURES)), dtype=torch.float32)
+        yt = torch.tensor(yva.astype(np.float32))
+        clf = Classifier([68, 64, 32, 1])
+        opt = torch.optim.Adam(clf.net.parameters(), lr=1e-3)
+        for _ in range(300):
+            idx = torch.randint(0, len(Zva), (256,))
+            loss = torch.nn.functional.binary_cross_entropy_with_logits(clf.net(Zva[idx]).squeeze(1), yt[idx])
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+        torch.save(clf.net.state_dict(), a.work / "classifier.pt")
+        extra = ["--classifier", str(a.work / "classifier.pt")]
+
     from tools.fit_artifacts import main as fit
-    fit(["--model", str(a.work / "model.pt"), "--preproc", str(a.work / "preproc.joblib"),
+    fit(extra + ["--model", str(a.work / "model.pt"), "--preproc", str(a.work / "preproc.joblib"),
          "--train", str(a.work / "train.parquet"), "--val", str(a.work / "val.parquet"),
          "--already-scaled", "no", "--target-fpr", "0.01", "--name", "synthetic-demo",
          "--version", "demo", "--training-note", "synthetic data, NOT a real model",

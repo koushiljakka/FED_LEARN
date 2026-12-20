@@ -82,3 +82,36 @@ def load_autoencoder(path: str | Path, activations: dict | None = None) -> Autoe
             lin.bias.copy_(b)
     model.eval()
     return model
+
+
+class Classifier(nn.Module):
+    """MLP attack classifier (hybrid/hybrid_fl.py: 68-64-32-1, ReLU, sigmoid output)."""
+
+    def __init__(self, sizes: list[int]):
+        super().__init__()
+        layers: list[nn.Module] = []
+        for i in range(len(sizes) - 1):
+            layers.append(nn.Linear(sizes[i], sizes[i + 1]))
+            if i < len(sizes) - 2:
+                layers.append(nn.ReLU())
+        self.net = nn.Sequential(*layers)
+        self.sizes = sizes
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return torch.sigmoid(self.net(x)).squeeze(-1)
+
+
+def load_classifier(path: str | Path) -> Classifier:
+    raw = torch.load(path, map_location="cpu", weights_only=False)
+    pairs = linear_weights(_extract_state_dict(raw))
+    sizes = [pairs[0][0].shape[1]] + [w.shape[0] for w, _ in pairs]
+    if sizes[-1] != 1:
+        raise ValueError(f"Classifier must end in 1 output, got {sizes}")
+    model = Classifier(sizes)
+    linears = [m for m in model.net if isinstance(m, nn.Linear)]
+    with torch.no_grad():
+        for lin, (w, b) in zip(linears, pairs):
+            lin.weight.copy_(w)
+            lin.bias.copy_(b)
+    model.eval()
+    return model
