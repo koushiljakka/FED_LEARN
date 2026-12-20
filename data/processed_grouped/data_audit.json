@@ -1,0 +1,50 @@
+{
+  "raw_rows": 2830743,
+  "invalid_rows_removed": 2867,
+  "exact_full_row_duplicates_removed": 594712,
+  "conflicting_feature_groups_removed": 270,
+  "rows_removed_for_conflicting_feature_labels": 540,
+  "rows_after_cleaning": 2232624,
+  "n_features": 68,
+  "capture_sources": [
+    "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+    "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+    "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+    "Monday-WorkingHours.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+    "Tuesday-WorkingHours.pcap_ISCX.csv",
+    "Wednesday-workingHours.pcap_ISCX.csv"
+  ],
+  "feature_grouping": "64-bit pandas row hash over features only; labels excluded",
+  "seed": 42,
+  "split_mode": "grouped",
+  "split_overlap_groups": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "splits": {
+    "train": {
+      "rows": 1137841,
+      "benign": 1137841,
+      "attacks": 0,
+      "attack_rate": 0.0,
+      "unique_feature_groups": 1137841
+    },
+    "val": {
+      "rows": 547391,
+      "benign": 379280,
+      "attacks": 168111,
+      "attack_rate": 0.3071131969652406,
+      "unique_feature_groups": 547391
+    },
+    "test": {
+      "rows": 547392,
+      "benign": 379281,
+      "attacks": 168111,
+      "attack_rate": 0.30711263591722204,
+      "unique_feature_groups": 547392
+    }
+  }
+}

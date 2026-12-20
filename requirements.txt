@@ -1,0 +1,10 @@
+numpy
+pandas
+pyarrow
+scikit-learn
+joblib
+torch
+opacus==1.6.0
+streamlit
+
+matplotlib

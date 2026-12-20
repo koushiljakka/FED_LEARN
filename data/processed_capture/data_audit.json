@@ -1,0 +1,82 @@
+{
+  "raw_rows": 2830743,
+  "invalid_rows_removed": 2867,
+  "exact_full_row_duplicates_removed": 514066,
+  "conflicting_feature_groups_removed": 270,
+  "rows_removed_for_conflicting_feature_labels": 566,
+  "rows_after_cleaning": 2313244,
+  "n_features": 68,
+  "capture_sources": [
+    "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+    "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+    "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+    "Monday-WorkingHours.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+    "Tuesday-WorkingHours.pcap_ISCX.csv",
+    "Wednesday-workingHours.pcap_ISCX.csv"
+  ],
+  "feature_grouping": "64-bit pandas row hash over features only; labels excluded",
+  "capture_split": {
+    "training_days": [
+      "monday",
+      "tuesday",
+      "wednesday"
+    ],
+    "validation_days": [
+      "thursday"
+    ],
+    "test_days": [
+      "friday"
+    ],
+    "training_day_attacks_excluded": 202770,
+    "cross_day_feature_groups_removed": 46022,
+    "rows_removed_for_cross_day_feature_groups": 123829,
+    "source_files_by_split": {
+      "train": [
+        "Monday-WorkingHours.pcap_ISCX.csv",
+        "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "Wednesday-workingHours.pcap_ISCX.csv"
+      ],
+      "val": [
+        "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+        "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv"
+      ],
+      "test": [
+        "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "Friday-WorkingHours-Morning.pcap_ISCX.csv"
+      ]
+    }
+  },
+  "seed": 42,
+  "split_mode": "capture",
+  "split_overlap_groups": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "splits": {
+    "train": {
+      "rows": 1178790,
+      "benign": 1178790,
+      "attacks": 0,
+      "attack_rate": 0.0,
+      "unique_feature_groups": 1178790
+    },
+    "val": {
+      "rows": 328705,
+      "benign": 326526,
+      "attacks": 2179,
+      "attack_rate": 0.006629044279825375,
+      "unique_feature_groups": 327408
+    },
+    "test": {
+      "rows": 479150,
+      "benign": 347877,
+      "attacks": 131273,
+      "attack_rate": 0.2739705728894918,
+      "unique_feature_groups": 477634
+    }
+  }
+}

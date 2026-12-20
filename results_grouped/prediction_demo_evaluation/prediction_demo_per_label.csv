@@ -1,0 +1,3 @@
+label,rows,flagged_suspicious,flag_rate,kind
+BENIGN,188955,9290,0.049165145140377335,benign_false_alarm_rate
+Bot,1956,46,0.023517382413087935,attack_recall

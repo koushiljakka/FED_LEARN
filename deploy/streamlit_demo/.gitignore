@@ -1,0 +1,10 @@
+# Never commit raw datasets, parquet splits, venvs, or caches
+*.parquet
+*.pcap
+*.pcap_ISCX.csv
+*_predictions.csv
+.venv/
+fl-env/
+__pycache__/
+*.pyc
+.DS_Store

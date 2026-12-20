@@ -1,0 +1,76 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fl-nids-v2"
+version = "0.1.0"
+description = "Phase 1 V2: Networked Flower Federated Learning with SecAgg+ for Network Anomaly Detection"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "flwr>=1.14.0",
+    "torch>=2.1.0",
+    "numpy>=1.24.0",
+    "pandas>=2.0.0",
+    "pyarrow>=14.0.0",
+    "scikit-learn>=1.3.0",
+]
+
+[project.optional-dependencies]
+simulation = ["flwr[simulation]>=1.14.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["fl_nids"]
+
+[tool.flwr.app]
+publisher = "koushil-nids-v2"
+fab-include = ["fl_nids/**/*.py", "pyproject.toml"]
+
+[tool.flwr.app.components]
+serverapp = "fl_nids.server_app:app"
+clientapp = "fl_nids.client_app:app"
+
+[tool.flwr.app.config]
+num-server-rounds = 5
+min-clients = 5
+local-epochs = 3
+batch-size = 512
+learning-rate = 0.001
+partition = "iid"
+dirichlet-alpha = 0.3
+seed = 42
+data-dir = "C:/Users/koush/Desktop/VIT/FED LEARN/data/processed_grouped"
+output-dir = "C:/Users/koush/Desktop/VIT/FED LEARN/v2/outputs"
+use-secagg = true
+secagg-num-shares = 3
+secagg-reconstruction-threshold = 2
+secagg-clipping-range = 8.0
+secagg-quantization-range = 4194304
+secagg-modulus-range = 4294967296
+secagg-max-weight = 1000.0
+weight-scale-divisor = 1000
+
+
+#######################################################################
+# CONFIGURATION MIGRATION NOTICE:
+#
+# What was previously called "federation config" for SuperLink
+# connections in pyproject.toml has been renamed and moved.
+#
+# These settings are now **SuperLink connection configuration**
+# and are defined in the Flower configuration file.
+#
+# The entries below are commented out intentionally and are kept
+# only as a migration reference.
+#
+# Docs: https://flower.ai/docs/framework/ref-flower-configuration.html
+#######################################################################
+
+# [tool.flwr.federations]
+# default = "local-simulation"
+
+# [tool.flwr.federations.local-simulation]
+# options.num-supernodes = 5
+# options.backend.client-resources.num-cpus = 1
+# options.backend.client-resources.num-gpus = 0.0

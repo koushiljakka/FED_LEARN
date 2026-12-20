@@ -1,0 +1,31 @@
+{
+  "input_file": "C:\\Users\\koush\\Desktop\\VIT\\FED LEARN\\results_grouped\\prediction_demo.csv",
+  "protocol": "Rows marked not_scored are excluded; attack means Label != BENIGN.",
+  "rows_total": 191033,
+  "rows_scored": 190911,
+  "rows_not_scored": 122,
+  "true_positive": 46,
+  "false_positive": 9290,
+  "false_negative": 1910,
+  "true_negative": 179665,
+  "precision": 0.004927163667523565,
+  "recall": 0.023517382413087935,
+  "f1": 0.008147360963513992,
+  "accuracy": 0.9413339199941334,
+  "benign_false_positive_rate": 0.049165145140377335,
+  "attack_prevalence": 0.010245611829595989,
+  "by_label": {
+    "BENIGN": {
+      "rows": 188955,
+      "flagged_suspicious": 9290,
+      "flag_rate": 0.049165145140377335,
+      "kind": "benign_false_alarm_rate"
+    },
+    "Bot": {
+      "rows": 1956,
+      "flagged_suspicious": 46,
+      "flag_rate": 0.023517382413087935,
+      "kind": "attack_recall"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "input_file": "C:\\Users\\koush\\Desktop\\VIT\\FED LEARN\\data\\raw\\Friday-WorkingHours-Morning.pcap_ISCX_predictions.csv",
+  "protocol": "Rows marked not_scored are excluded; attack means Label != BENIGN.",
+  "rows_total": 191033,
+  "rows_scored": 190911,
+  "rows_not_scored": 122,
+  "true_positive": 34,
+  "false_positive": 5753,
+  "false_negative": 1922,
+  "true_negative": 183202,
+  "precision": 0.005875237601520649,
+  "recall": 0.017382413087934562,
+  "f1": 0.008782125791037066,
+  "accuracy": 0.9597980210674084,
+  "benign_false_positive_rate": 0.030446402582625494,
+  "attack_prevalence": 0.010245611829595989,
+  "by_label": {
+    "BENIGN": {
+      "rows": 188955,
+      "flagged_suspicious": 5753,
+      "flag_rate": 0.030446402582625494,
+      "kind": "benign_false_alarm_rate"
+    },
+    "Bot": {
+      "rows": 1956,
+      "flagged_suspicious": 34,
+      "flag_rate": 0.017382413087934562,
+      "kind": "attack_recall"
+    }
+  }
+}

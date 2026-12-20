@@ -1,0 +1,803 @@
+{
+  "protocol": {
+    "validation_threshold": "maximize macro attack recall subject to validation benign FPR budget",
+    "maximum_validation_fpr": 0.1,
+    "utility_tolerance": 0.05,
+    "baseline_validation_macro_recall_mean": 0.6754801933594665,
+    "selection_rule": "lowest IID DP epsilon within utility tolerance of mean centralized and non-private FedAvg validation macro recall",
+    "selected_epsilon": null,
+    "selected_model": null,
+    "test_set_used_for_selection": false,
+    "cryptographic_rng_enabled": false,
+    "privacy_security_status": "Exploratory accounting only; Opacus secure_mode was disabled for these runs.",
+    "end_to_end_record_level_guarantee": false,
+    "preprocessing_included_in_accounting": false,
+    "privacy_scope": "DP-SGD model training conditional on fixed preprocessed inputs and IID routing; does not cover preprocessing, scaler fitting, feature selection, data cleaning, evaluation, logs, or release of preprocessing artifacts.",
+    "secure_aggregation": false
+  },
+  "runs": [
+    {
+      "model": "centralized",
+      "validation": {
+        "threshold": 0.006571304802782836,
+        "fpr": 0.09947004851297195,
+        "attack_recall": 0.9657012331138355,
+        "macro_attack_recall": 0.6907274081938183,
+        "per_attack_recall": {
+          "Bot": 0.3881019830028329,
+          "DDoS": 0.9994531762647252,
+          "DoS GoldenEye": 0.8450320824421543,
+          "DoS Hulk": 0.9769790170920376,
+          "DoS Slowhttptest": 0.9965570007651109,
+          "DoS slowloris": 0.9955423476968797,
+          "FTP-Patator": 0.9898819561551433,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.985945945945946,
+          "SSH-Patator": 0.10814170292106899,
+          "Web Attack - Brute Force": 0.055782312925170066,
+          "Web Attack - Sql Injection": 0.4,
+          "Web Attack - XSS": 0.03987730061349693
+        }
+      },
+      "test": {
+        "threshold": 0.006571304802782836,
+        "fpr": 0.09901102348918084,
+        "attack_recall": 0.9659332226921499,
+        "macro_attack_recall": 0.6959139221832894,
+        "per_attack_recall": {
+          "Bot": 0.37252124645892354,
+          "DDoS": 0.9994844152800563,
+          "DoS GoldenEye": 0.8493097413960723,
+          "DoS Hulk": 0.977141136689981,
+          "DoS Slowhttptest": 0.9961744452945677,
+          "DoS slowloris": 0.9981419546636938,
+          "FTP-Patator": 0.9861766689143627,
+          "Heartbleed": 1.0,
+          "Infiltration": 1.0,
+          "PortScan": 0.9794594594594594,
+          "SSH-Patator": 0.1186335403726708,
+          "Web Attack - Brute Force": 0.0653061224489796,
+          "Web Attack - Sql Injection": 0.36363636363636365,
+          "Web Attack - XSS": 0.03680981595092025
+        }
+      }
+    },
+    {
+      "model": "fedavg-iid",
+      "validation": {
+        "threshold": 0.014102537054568532,
+        "fpr": 0.09969152077620755,
+        "attack_recall": 0.9407772245718603,
+        "macro_attack_recall": 0.6587929090491808,
+        "per_attack_recall": {
+          "Bot": 0.1671388101983003,
+          "DDoS": 0.9604255851013968,
+          "DoS GoldenEye": 0.8180050554151274,
+          "DoS Hulk": 0.9636852100606791,
+          "DoS Slowhttptest": 0.9954093343534812,
+          "DoS slowloris": 0.9936849925705795,
+          "FTP-Patator": 0.9655986509274873,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.9848648648648649,
+          "SSH-Patator": 0.011187072715972654,
+          "Web Attack - Brute Force": 0.04353741496598639,
+          "Web Attack - Sql Injection": 0.4,
+          "Web Attack - XSS": 0.03067484662576687
+        }
+      },
+      "test": {
+        "threshold": 0.014102537054568532,
+        "fpr": 0.0987473667280987,
+        "attack_recall": 0.9406344617544361,
+        "macro_attack_recall": 0.6639767136240046,
+        "per_attack_recall": {
+          "Bot": 0.16855524079320114,
+          "DDoS": 0.9594875400359347,
+          "DoS GoldenEye": 0.8193661287186467,
+          "DoS Hulk": 0.9642989485386076,
+          "DoS Slowhttptest": 0.9961744452945677,
+          "DoS slowloris": 0.998513563730955,
+          "FTP-Patator": 0.9494268374915711,
+          "Heartbleed": 1.0,
+          "Infiltration": 1.0,
+          "PortScan": 0.9772972972972973,
+          "SSH-Patator": 0.015527950310559006,
+          "Web Attack - Brute Force": 0.055782312925170066,
+          "Web Attack - Sql Injection": 0.36363636363636365,
+          "Web Attack - XSS": 0.027607361963190184
+        }
+      }
+    },
+    {
+      "model": "fedavg-feature-skew",
+      "validation": {
+        "threshold": 0.015765824615955354,
+        "fpr": 0.09968097447795823,
+        "attack_recall": 0.9294037867837321,
+        "macro_attack_recall": 0.6769202628354007,
+        "per_attack_recall": {
+          "Bot": 0.39660056657223797,
+          "DDoS": 0.9380995531668906,
+          "DoS GoldenEye": 0.8045887614232938,
+          "DoS Hulk": 0.9565982676362963,
+          "DoS Slowhttptest": 0.9957918898240244,
+          "DoS slowloris": 0.975482912332838,
+          "FTP-Patator": 0.9919055649241146,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.9444444444444444,
+          "PortScan": 0.9848648648648649,
+          "SSH-Patator": 0.014294592914853946,
+          "Web Attack - Brute Force": 0.04353741496598639,
+          "Web Attack - Sql Injection": 0.4,
+          "Web Attack - XSS": 0.03067484662576687
+        }
+      },
+      "test": {
+        "threshold": 0.015765824615955354,
+        "fpr": 0.09890292421713716,
+        "attack_recall": 0.9281784059341744,
+        "macro_attack_recall": 0.6777570755075388,
+        "per_attack_recall": {
+          "Bot": 0.37960339943342775,
+          "DDoS": 0.9350831966252636,
+          "DoS GoldenEye": 0.8073109080303325,
+          "DoS Hulk": 0.9562277085552828,
+          "DoS Slowhttptest": 0.9961744452945677,
+          "DoS slowloris": 0.9836492010405053,
+          "FTP-Patator": 0.9885367498314228,
+          "Heartbleed": 1.0,
+          "Infiltration": 1.0,
+          "PortScan": 0.9794594594594594,
+          "SSH-Patator": 0.015527950310559006,
+          "Web Attack - Brute Force": 0.055782312925170066,
+          "Web Attack - Sql Injection": 0.36363636363636365,
+          "Web Attack - XSS": 0.027607361963190184
+        }
+      }
+    },
+    {
+      "model": "dp-iid-e1-seed42",
+      "validation": {
+        "threshold": 0.07496706187725066,
+        "fpr": 0.09957551149546509,
+        "attack_recall": 0.9019635835846553,
+        "macro_attack_recall": 0.6215687388185936,
+        "per_attack_recall": {
+          "Bot": 0.3895184135977337,
+          "DDoS": 0.9908914789238509,
+          "DoS GoldenEye": 0.44779311685786505,
+          "DoS Hulk": 0.8855204039093983,
+          "DoS Slowhttptest": 0.9984697781178271,
+          "DoS slowloris": 0.9858841010401189,
+          "FTP-Patator": 0.9902192242833052,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.9405405405405406,
+          "SSH-Patator": 0.016159105034182723,
+          "Web Attack - Brute Force": 0.04353741496598639,
+          "Web Attack - Sql Injection": 0.1,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "test": {
+        "threshold": 0.07496706187725066,
+        "fpr": 0.09925886084459806,
+        "attack_recall": 0.9013211509062464,
+        "macro_attack_recall": 0.6220472922207644,
+        "per_attack_recall": {
+          "Bot": 0.37535410764872523,
+          "DDoS": 0.9915631591281932,
+          "DoS GoldenEye": 0.4610149718063387,
+          "DoS Hulk": 0.8828917504284589,
+          "DoS Slowhttptest": 0.9969395562356542,
+          "DoS slowloris": 0.9910813823857302,
+          "FTP-Patator": 0.9881995954146999,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.9416216216216217,
+          "SSH-Patator": 0.01987577639751553,
+          "Web Attack - Brute Force": 0.055782312925170066,
+          "Web Attack - Sql Injection": 0.09090909090909091,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "epsilon": 1,
+      "seed": 42,
+      "end_to_end_record_level_guarantee": false,
+      "preprocessing_included_in_accounting": false,
+      "record_level_dp_sgd_on_fixed_preprocessed_inputs": false
+    },
+    {
+      "model": "dp-iid-e1-seed43",
+      "validation": {
+        "threshold": 0.06089501591399312,
+        "fpr": 0.09985235182450959,
+        "attack_recall": 0.8866879621202658,
+        "macro_attack_recall": 0.5917402635894452,
+        "per_attack_recall": {
+          "Bot": 0.06515580736543909,
+          "DDoS": 0.9671905758835109,
+          "DoS GoldenEye": 0.5807894225160413,
+          "DoS Hulk": 0.8809578952244198,
+          "DoS Slowhttptest": 0.9957918898240244,
+          "DoS slowloris": 0.9936849925705795,
+          "FTP-Patator": 0.6870151770657673,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8333333333333334,
+          "PortScan": 0.7037837837837838,
+          "SSH-Patator": 0.009944064636420136,
+          "Web Attack - Brute Force": 0.04217687074829932,
+          "Web Attack - Sql Injection": 0.5,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "test": {
+        "threshold": 0.06089501591399312,
+        "fpr": 0.09883964659447744,
+        "attack_recall": 0.885403096763448,
+        "macro_attack_recall": 0.5858176676569389,
+        "per_attack_recall": {
+          "Bot": 0.056657223796033995,
+          "DDoS": 0.9663932505273025,
+          "DoS GoldenEye": 0.5901224965973167,
+          "DoS Hulk": 0.8791282597619158,
+          "DoS Slowhttptest": 0.9957918898240244,
+          "DoS slowloris": 0.9981419546636938,
+          "FTP-Patator": 0.6621712744436952,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.705945945945946,
+          "SSH-Patator": 0.011180124223602485,
+          "Web Attack - Brute Force": 0.055782312925170066,
+          "Web Attack - Sql Injection": 0.36363636363636365,
+          "Web Attack - XSS": 0.027607361963190184
+        }
+      },
+      "epsilon": 1,
+      "seed": 43,
+      "end_to_end_record_level_guarantee": false,
+      "preprocessing_included_in_accounting": false,
+      "record_level_dp_sgd_on_fixed_preprocessed_inputs": false
+    },
+    {
+      "model": "dp-iid-e1-seed44",
+      "validation": {
+        "threshold": 0.0860611493140459,
+        "fpr": 0.09988926386838219,
+        "attack_recall": 0.8719536496719429,
+        "macro_attack_recall": 0.5645444276476322,
+        "per_attack_recall": {
+          "Bot": 0.3342776203966006,
+          "DDoS": 0.9311158328906665,
+          "DoS GoldenEye": 0.47676453431849114,
+          "DoS Hulk": 0.8944369817962852,
+          "DoS Slowhttptest": 0.9977046671767407,
+          "DoS slowloris": 0.9684249628528975,
+          "FTP-Patator": 0.3062394603709949,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.9297297297297298,
+          "SSH-Patator": 0.009322560596643879,
+          "Web Attack - Brute Force": 0.04217687074829932,
+          "Web Attack - Sql Injection": 0.1,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "test": {
+        "threshold": 0.0860611493140459,
+        "fpr": 0.09927995338548463,
+        "attack_recall": 0.8712160417819179,
+        "macro_attack_recall": 0.575075126386717,
+        "per_attack_recall": {
+          "Bot": 0.330028328611898,
+          "DDoS": 0.9278650105460511,
+          "DoS GoldenEye": 0.4950418043943224,
+          "DoS Hulk": 0.8933021446106814,
+          "DoS Slowhttptest": 0.9965570007651109,
+          "DoS slowloris": 0.9762170196952805,
+          "FTP-Patator": 0.33041132838840187,
+          "Heartbleed": 1.0,
+          "Infiltration": 1.0,
+          "PortScan": 0.9210810810810811,
+          "SSH-Patator": 0.009316770186335404,
+          "Web Attack - Brute Force": 0.055782312925170066,
+          "Web Attack - Sql Injection": 0.09090909090909091,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "epsilon": 1,
+      "seed": 44,
+      "end_to_end_record_level_guarantee": false,
+      "preprocessing_included_in_accounting": false,
+      "record_level_dp_sgd_on_fixed_preprocessed_inputs": false
+    },
+    {
+      "model": "dp-iid-e3-seed42",
+      "validation": {
+        "threshold": 0.05693673398345708,
+        "fpr": 0.09987871757013288,
+        "attack_recall": 0.8898882286108583,
+        "macro_attack_recall": 0.5840870550960969,
+        "per_attack_recall": {
+          "Bot": 0.37110481586402266,
+          "DDoS": 0.9708464831422055,
+          "DoS GoldenEye": 0.37176745090414154,
+          "DoS Hulk": 0.8925262865348094,
+          "DoS Slowhttptest": 0.9984697781178271,
+          "DoS slowloris": 0.9944279346210996,
+          "FTP-Patator": 0.6644182124789207,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.9481081081081081,
+          "SSH-Patator": 0.009944064636420136,
+          "Web Attack - Brute Force": 0.04217687074829932,
+          "Web Attack - Sql Injection": 0.0,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "test": {
+        "threshold": 0.05693673398345708,
+        "fpr": 0.09945660341540968,
+        "attack_recall": 0.8897871049485162,
+        "macro_attack_recall": 0.6064552319642091,
+        "per_attack_recall": {
+          "Bot": 0.3654390934844193,
+          "DDoS": 0.9708928989922663,
+          "DoS GoldenEye": 0.3939335018471709,
+          "DoS Hulk": 0.8914609291768957,
+          "DoS Slowhttptest": 0.9969395562356542,
+          "DoS slowloris": 0.998513563730955,
+          "FTP-Patator": 0.641267700606878,
+          "Heartbleed": 1.0,
+          "Infiltration": 1.0,
+          "PortScan": 0.9524324324324325,
+          "SSH-Patator": 0.014285714285714285,
+          "Web Attack - Brute Force": 0.055782312925170066,
+          "Web Attack - Sql Injection": 0.18181818181818182,
+          "Web Attack - XSS": 0.027607361963190184
+        }
+      },
+      "epsilon": 3,
+      "seed": 42,
+      "end_to_end_record_level_guarantee": false,
+      "preprocessing_included_in_accounting": false,
+      "record_level_dp_sgd_on_fixed_preprocessed_inputs": false
+    },
+    {
+      "model": "dp-iid-e3-seed43",
+      "validation": {
+        "threshold": 0.05085957851260901,
+        "fpr": 0.09958078464458975,
+        "attack_recall": 0.9003277596350031,
+        "macro_attack_recall": 0.5869578650448598,
+        "per_attack_recall": {
+          "Bot": 0.38243626062322944,
+          "DDoS": 0.9890010311533294,
+          "DoS GoldenEye": 0.6231771339685008,
+          "DoS Hulk": 0.90694335078049,
+          "DoS Slowhttptest": 0.995026778882938,
+          "DoS slowloris": 0.9925705794947994,
+          "FTP-Patator": 0.0064080944350758855,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.9556756756756757,
+          "SSH-Patator": 0.010565568676196395,
+          "Web Attack - Brute Force": 0.04217687074829932,
+          "Web Attack - Sql Injection": 0.4,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "test": {
+        "threshold": 0.05085957851260901,
+        "fpr": 0.0984784368317949,
+        "attack_recall": 0.9005121616075094,
+        "macro_attack_recall": 0.5932718603563335,
+        "per_attack_recall": {
+          "Bot": 0.3654390934844193,
+          "DDoS": 0.9895320678072026,
+          "DoS GoldenEye": 0.6293991833560179,
+          "DoS Hulk": 0.9062948723887164,
+          "DoS Slowhttptest": 0.9961744452945677,
+          "DoS slowloris": 0.9981419546636938,
+          "FTP-Patator": 0.0070802427511800405,
+          "Heartbleed": 1.0,
+          "Infiltration": 1.0,
+          "PortScan": 0.9524324324324325,
+          "SSH-Patator": 0.014285714285714285,
+          "Web Attack - Brute Force": 0.055782312925170066,
+          "Web Attack - Sql Injection": 0.36363636363636365,
+          "Web Attack - XSS": 0.027607361963190184
+        }
+      },
+      "epsilon": 3,
+      "seed": 43,
+      "end_to_end_record_level_guarantee": false,
+      "preprocessing_included_in_accounting": false,
+      "record_level_dp_sgd_on_fixed_preprocessed_inputs": false
+    },
+    {
+      "model": "dp-iid-e3-seed44",
+      "validation": {
+        "threshold": 0.0614034522511065,
+        "fpr": 0.09976007171482809,
+        "attack_recall": 0.8999232649856345,
+        "macro_attack_recall": 0.5898477212583867,
+        "per_attack_recall": {
+          "Bot": 0.38526912181303113,
+          "DDoS": 0.9920632440708683,
+          "DoS GoldenEye": 0.6698425043748785,
+          "DoS Hulk": 0.8933253045532447,
+          "DoS Slowhttptest": 0.9980872226472839,
+          "DoS slowloris": 0.9676820208023774,
+          "FTP-Patator": 0.3062394603709949,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.772972972972973,
+          "SSH-Patator": 0.01678060907395898,
+          "Web Attack - Brute Force": 0.04217687074829932,
+          "Web Attack - Sql Injection": 0.3,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "test": {
+        "threshold": 0.0614034522511065,
+        "fpr": 0.09928258995309547,
+        "attack_recall": 0.8998578320276484,
+        "macro_attack_recall": 0.601164545184697,
+        "per_attack_recall": {
+          "Bot": 0.37110481586402266,
+          "DDoS": 0.9921724865244903,
+          "DoS GoldenEye": 0.6793700174995139,
+          "DoS Hulk": 0.8911019500671639,
+          "DoS Slowhttptest": 0.9969395562356542,
+          "DoS slowloris": 0.9765886287625418,
+          "FTP-Patator": 0.33041132838840187,
+          "Heartbleed": 1.0,
+          "Infiltration": 1.0,
+          "PortScan": 0.8032432432432433,
+          "SSH-Patator": 0.019254658385093167,
+          "Web Attack - Brute Force": 0.055782312925170066,
+          "Web Attack - Sql Injection": 0.2727272727272727,
+          "Web Attack - XSS": 0.027607361963190184
+        }
+      },
+      "epsilon": 3,
+      "seed": 44,
+      "end_to_end_record_level_guarantee": false,
+      "preprocessing_included_in_accounting": false,
+      "record_level_dp_sgd_on_fixed_preprocessed_inputs": false
+    },
+    {
+      "model": "dp-iid-e8-seed42",
+      "validation": {
+        "threshold": 0.03847046468406916,
+        "fpr": 0.0995306897279055,
+        "attack_recall": 0.9053244582448501,
+        "macro_attack_recall": 0.5999539393101093,
+        "per_attack_recall": {
+          "Bot": 0.3838526912181303,
+          "DDoS": 0.9808924163359685,
+          "DoS GoldenEye": 0.7746451487458682,
+          "DoS Hulk": 0.9125827967946639,
+          "DoS Slowhttptest": 0.9984697781178271,
+          "DoS slowloris": 0.9955423476968797,
+          "FTP-Patator": 0.03170320404721754,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.9535135135135135,
+          "SSH-Patator": 0.011187072715972654,
+          "Web Attack - Brute Force": 0.04353741496598639,
+          "Web Attack - Sql Injection": 0.4,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "test": {
+        "threshold": 0.03847046468406916,
+        "fpr": 0.09887919510863977,
+        "attack_recall": 0.9041347680996484,
+        "macro_attack_recall": 0.6047302437380019,
+        "per_attack_recall": {
+          "Bot": 0.3626062322946176,
+          "DDoS": 0.9805015233184907,
+          "DoS GoldenEye": 0.7760062220493875,
+          "DoS Hulk": 0.9106026217054982,
+          "DoS Slowhttptest": 0.9969395562356542,
+          "DoS slowloris": 0.998513563730955,
+          "FTP-Patator": 0.027309507754551585,
+          "Heartbleed": 1.0,
+          "Infiltration": 1.0,
+          "PortScan": 0.9524324324324325,
+          "SSH-Patator": 0.014285714285714285,
+          "Web Attack - Brute Force": 0.055782312925170066,
+          "Web Attack - Sql Injection": 0.36363636363636365,
+          "Web Attack - XSS": 0.027607361963190184
+        }
+      },
+      "epsilon": 8,
+      "seed": 42,
+      "end_to_end_record_level_guarantee": false,
+      "preprocessing_included_in_accounting": false,
+      "record_level_dp_sgd_on_fixed_preprocessed_inputs": false
+    },
+    {
+      "model": "dp-iid-e8-seed43",
+      "validation": {
+        "threshold": 0.03797614032402635,
+        "fpr": 0.09990771989031849,
+        "attack_recall": 0.9126113103842104,
+        "macro_attack_recall": 0.5724327393078931,
+        "per_attack_recall": {
+          "Bot": 0.38526912181303113,
+          "DDoS": 0.9952973158766366,
+          "DoS GoldenEye": 0.5214855142912697,
+          "DoS Hulk": 0.9336467645560239,
+          "DoS Slowhttptest": 0.9957918898240244,
+          "DoS slowloris": 0.9940564635958395,
+          "FTP-Patator": 0.006745362563237774,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.8162162162162162,
+          "SSH-Patator": 0.009944064636420136,
+          "Web Attack - Brute Force": 0.04217687074829932,
+          "Web Attack - Sql Injection": 0.4,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "test": {
+        "threshold": 0.03797614032402635,
+        "fpr": 0.09942760117169065,
+        "attack_recall": 0.9128908875683328,
+        "macro_attack_recall": 0.5783876749116043,
+        "per_attack_recall": {
+          "Bot": 0.37110481586402266,
+          "DDoS": 0.9953753612998985,
+          "DoS GoldenEye": 0.5321796616760646,
+          "DoS Hulk": 0.9334267451016721,
+          "DoS Slowhttptest": 0.9961744452945677,
+          "DoS slowloris": 0.9981419546636938,
+          "FTP-Patator": 0.0077545515846257585,
+          "Heartbleed": 1.0,
+          "Infiltration": 1.0,
+          "PortScan": 0.8043243243243243,
+          "SSH-Patator": 0.010559006211180125,
+          "Web Attack - Brute Force": 0.05714285714285714,
+          "Web Attack - Sql Injection": 0.36363636363636365,
+          "Web Attack - XSS": 0.027607361963190184
+        }
+      },
+      "epsilon": 8,
+      "seed": 43,
+      "end_to_end_record_level_guarantee": false,
+      "preprocessing_included_in_accounting": false,
+      "record_level_dp_sgd_on_fixed_preprocessed_inputs": false
+    },
+    {
+      "model": "dp-iid-e8-seed44",
+      "validation": {
+        "threshold": 0.04704508064314718,
+        "fpr": 0.09956496519721578,
+        "attack_recall": 0.9231519650706973,
+        "macro_attack_recall": 0.6194589519976265,
+        "per_attack_recall": {
+          "Bot": 0.3838526912181303,
+          "DDoS": 0.9962503515295441,
+          "DoS GoldenEye": 0.7340073886836477,
+          "DoS Hulk": 0.928817916531567,
+          "DoS Slowhttptest": 0.9984697781178271,
+          "DoS slowloris": 0.9944279346210996,
+          "FTP-Patator": 0.3062394603709949,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.961081081081081,
+          "SSH-Patator": 0.013673088875077687,
+          "Web Attack - Brute Force": 0.04217687074829932,
+          "Web Attack - Sql Injection": 0.4,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "test": {
+        "threshold": 0.04704508064314718,
+        "fpr": 0.09913494216688945,
+        "attack_recall": 0.9230092022532731,
+        "macro_attack_recall": 0.6264968969727361,
+        "per_attack_recall": {
+          "Bot": 0.3654390934844193,
+          "DDoS": 0.9961096789313335,
+          "DoS GoldenEye": 0.7386739257242855,
+          "DoS Hulk": 0.9275441196905831,
+          "DoS Slowhttptest": 0.9969395562356542,
+          "DoS slowloris": 0.9977703455964325,
+          "FTP-Patator": 0.33041132838840187,
+          "Heartbleed": 1.0,
+          "Infiltration": 1.0,
+          "PortScan": 0.9567567567567568,
+          "SSH-Patator": 0.014285714285714285,
+          "Web Attack - Brute Force": 0.055782312925170066,
+          "Web Attack - Sql Injection": 0.36363636363636365,
+          "Web Attack - XSS": 0.027607361963190184
+        }
+      },
+      "epsilon": 8,
+      "seed": 44,
+      "end_to_end_record_level_guarantee": false,
+      "preprocessing_included_in_accounting": false,
+      "record_level_dp_sgd_on_fixed_preprocessed_inputs": false
+    },
+    {
+      "model": "dp-feature-skew-e3-seed42",
+      "validation": {
+        "threshold": 0.05068836605176331,
+        "fpr": 0.0997706180130774,
+        "attack_recall": 0.8998994711827305,
+        "macro_attack_recall": 0.5638076006060266,
+        "per_attack_recall": {
+          "Bot": 0.06657223796033994,
+          "DDoS": 0.982673499359435,
+          "DoS GoldenEye": 0.6443709896947307,
+          "DoS Hulk": 0.9022071425262865,
+          "DoS Slowhttptest": 0.9957918898240244,
+          "DoS slowloris": 0.9684249628528975,
+          "FTP-Patator": 0.3200674536256324,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.947027027027027,
+          "SSH-Patator": 0.010565568676196395,
+          "Web Attack - Brute Force": 0.04217687074829932,
+          "Web Attack - Sql Injection": 0.1,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "test": {
+        "threshold": 0.05068836605176331,
+        "fpr": 0.09913494216688945,
+        "attack_recall": 0.900274223578469,
+        "macro_attack_recall": 0.5812814113531767,
+        "per_attack_recall": {
+          "Bot": 0.056657223796033995,
+          "DDoS": 0.9826732286540114,
+          "DoS GoldenEye": 0.6509819171689676,
+          "DoS Hulk": 0.9011649451109361,
+          "DoS Slowhttptest": 0.9961744452945677,
+          "DoS slowloris": 0.9780750650315868,
+          "FTP-Patator": 0.3482805124747134,
+          "Heartbleed": 1.0,
+          "Infiltration": 1.0,
+          "PortScan": 0.9513513513513514,
+          "SSH-Patator": 0.011801242236024845,
+          "Web Attack - Brute Force": 0.05442176870748299,
+          "Web Attack - Sql Injection": 0.18181818181818182,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "epsilon": 3,
+      "seed": 42,
+      "end_to_end_record_level_guarantee": false,
+      "preprocessing_included_in_accounting": false,
+      "record_level_dp_sgd_on_fixed_preprocessed_inputs": false
+    },
+    {
+      "model": "dp-feature-skew-e3-seed43",
+      "validation": {
+        "threshold": 0.04042354978621006,
+        "fpr": 0.09974688884201645,
+        "attack_recall": 0.9015769342874649,
+        "macro_attack_recall": 0.5944224975910417,
+        "per_attack_recall": {
+          "Bot": 0.38526912181303113,
+          "DDoS": 0.9746742492891292,
+          "DoS GoldenEye": 0.7692008555317907,
+          "DoS Hulk": 0.9101046829403863,
+          "DoS Slowhttptest": 0.9942616679418516,
+          "DoS slowloris": 0.9933135215453195,
+          "FTP-Patator": 0.04688026981450253,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8333333333333334,
+          "PortScan": 0.9394594594594594,
+          "SSH-Patator": 0.00870105655686762,
+          "Web Attack - Brute Force": 0.04217687074829932,
+          "Web Attack - Sql Injection": 0.4,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "test": {
+        "threshold": 0.04042354978621006,
+        "fpr": 0.09867090626738487,
+        "attack_recall": 0.9006132852698515,
+        "macro_attack_recall": 0.6045081145941469,
+        "per_attack_recall": {
+          "Bot": 0.36827195467422097,
+          "DDoS": 0.9735020701507695,
+          "DoS GoldenEye": 0.7680342212716313,
+          "DoS Hulk": 0.9087035064153041,
+          "DoS Slowhttptest": 0.9946442234123948,
+          "DoS slowloris": 0.9981419546636938,
+          "FTP-Patator": 0.05529332434254889,
+          "Heartbleed": 1.0,
+          "Infiltration": 1.0,
+          "PortScan": 0.9362162162162162,
+          "SSH-Patator": 0.010559006211180125,
+          "Web Attack - Brute Force": 0.058503401360544216,
+          "Web Attack - Sql Injection": 0.36363636363636365,
+          "Web Attack - XSS": 0.027607361963190184
+        }
+      },
+      "epsilon": 3,
+      "seed": 43,
+      "end_to_end_record_level_guarantee": false,
+      "preprocessing_included_in_accounting": false,
+      "record_level_dp_sgd_on_fixed_preprocessed_inputs": false
+    },
+    {
+      "model": "dp-feature-skew-e3-seed44",
+      "validation": {
+        "threshold": 0.04710321921855211,
+        "fpr": 0.09982862265344863,
+        "attack_recall": 0.8802279446318206,
+        "macro_attack_recall": 0.5728220385095727,
+        "per_attack_recall": {
+          "Bot": 0.3909348441926346,
+          "DDoS": 0.9399743774021185,
+          "DoS GoldenEye": 0.6834532374100719,
+          "DoS Hulk": 0.9005280466904442,
+          "DoS Slowhttptest": 0.9984697781178271,
+          "DoS slowloris": 0.9940564635958395,
+          "FTP-Patator": 0.007082630691399663,
+          "Heartbleed": 1.0,
+          "Infiltration": 0.8888888888888888,
+          "PortScan": 0.9394594594594594,
+          "SSH-Patator": 0.009944064636420136,
+          "Web Attack - Brute Force": 0.04217687074829932,
+          "Web Attack - Sql Injection": 0.2,
+          "Web Attack - XSS": 0.024539877300613498
+        }
+      },
+      "test": {
+        "threshold": 0.04710321921855211,
+        "fpr": 0.09856017042773037,
+        "attack_recall": 0.8790085122329889,
+        "macro_attack_recall": 0.5933411717150044,
+        "per_attack_recall": {
+          "Bot": 0.3781869688385269,
+          "DDoS": 0.9384891805327709,
+          "DoS GoldenEye": 0.6888975306241494,
+          "DoS Hulk": 0.8987447311130669,
+          "DoS Slowhttptest": 0.9969395562356542,
+          "DoS slowloris": 0.9966555183946488,
+          "FTP-Patator": 0.008091706001348618,
+          "Heartbleed": 1.0,
+          "Infiltration": 1.0,
+          "PortScan": 0.9394594594594594,
+          "SSH-Patator": 0.014285714285714285,
+          "Web Attack - Brute Force": 0.055782312925170066,
+          "Web Attack - Sql Injection": 0.36363636363636365,
+          "Web Attack - XSS": 0.027607361963190184
+        }
+      },
+      "epsilon": 3,
+      "seed": 44,
+      "end_to_end_record_level_guarantee": false,
+      "preprocessing_included_in_accounting": false,
+      "record_level_dp_sgd_on_fixed_preprocessed_inputs": false
+    }
+  ],
+  "iid_epsilon_summary": {
+    "1": {
+      "mean_validation_macro_attack_recall": 0.592617810018557,
+      "runs": 3,
+      "within_tolerance": false
+    },
+    "3": {
+      "mean_validation_macro_attack_recall": 0.5869642137997811,
+      "runs": 3,
+      "within_tolerance": false
+    },
+    "8": {
+      "mean_validation_macro_attack_recall": 0.5972818768718763,
+      "runs": 3,
+      "within_tolerance": false
+    }
+  },
+  "caveat": "The accountant excludes data-dependent preprocessing and release of preprocessing artifacts; secure aggregation is not implemented."
+}

@@ -1,0 +1,91 @@
+{
+  "pr_auc": 0.6147942642856051,
+  "roc_auc": 0.9094071779811687,
+  "test_attack_prevalence": 0.2739705728894918,
+  "f1": {
+    "threshold": 0.005740386433899403,
+    "precision": 0.5112707436700835,
+    "recall": 0.9981488958125433,
+    "f1": 0.6761861511626707,
+    "fpr": 0.3600496727291543
+  },
+  "p95": {
+    "threshold": 0.03266509622335434,
+    "precision": 0.7438918379048218,
+    "recall": 0.9191532150556474,
+    "f1": 0.822287493951764,
+    "fpr": 0.11941289593735717
+  },
+  "per_attack": {
+    "Bot": {
+      "n": 1412,
+      "recall_f1": 0.8484419263456091,
+      "recall_p95": 0.0028328611898017
+    },
+    "DDoS": {
+      "n": 128011,
+      "recall_f1": 0.9998437634265805,
+      "recall_p95": 0.9325448594261431
+    },
+    "PortScan": {
+      "n": 1850,
+      "recall_f1": 0.9951351351351352,
+      "recall_p95": 0.6918918918918919
+    }
+  },
+  "run": {
+    "algorithm": "FedAvg",
+    "architecture": "fully-connected autoencoder [64, 32, 16]",
+    "partition": "feature-skew",
+    "dirichlet_alpha": 0.3,
+    "clients": 5,
+    "client_train_rows": [
+      163035,
+      290020,
+      236020,
+      167148,
+      322567
+    ],
+    "rounds": 5,
+    "local_epochs": 3,
+    "batch_size": 512,
+    "learning_rate": 0.001,
+    "seed": 42,
+    "device": "cpu",
+    "n_parameters": 14100,
+    "download_bytes_estimate": 1410000,
+    "upload_bytes_estimate": 1410000,
+    "total_communication_bytes_estimate": 2820000,
+    "elapsed_seconds": 280.58331270000053,
+    "threshold_selection": "validation labels for f1; benign validation 95th percentile for p95",
+    "privacy_note": "Raw rows remain client-local in this simulation; updates are unprotected.",
+    "partition_note": "Synthetic feature heterogeneity from random-projection bins and Dirichlet allocation."
+  },
+  "round_history": [
+    {
+      "round": 1,
+      "weighted_local_train_mse": 0.08473469992046329,
+      "round_seconds": 60.02918209999916
+    },
+    {
+      "round": 2,
+      "weighted_local_train_mse": 0.024997048320132925,
+      "round_seconds": 53.724343599998974
+    },
+    {
+      "round": 3,
+      "weighted_local_train_mse": 0.010003674989579612,
+      "round_seconds": 54.83240349999687
+    },
+    {
+      "round": 4,
+      "weighted_local_train_mse": 0.007666070428060447,
+      "round_seconds": 55.35692809999455
+    },
+    {
+      "round": 5,
+      "weighted_local_train_mse": 0.006779690204859687,
+      "round_seconds": 54.67413590000069
+    }
+  ]
+}

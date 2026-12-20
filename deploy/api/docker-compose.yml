@@ -1,0 +1,9 @@
+services:
+  api:
+    build: .
+    image: fl-nids-api:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./artifacts:/app/artifacts:ro   # swap bundles without rebuilding
+    restart: unless-stopped

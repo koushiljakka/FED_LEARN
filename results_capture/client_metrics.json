@@ -1,0 +1,729 @@
+{
+  "protocol": {
+    "clients": 5,
+    "threshold": "model-specific benign-validation p95 threshold",
+    "iid_test_partition": "random balanced partition of the global test rows",
+    "feature_skew_test_partition": "synthetic random-projection bins allocated with a Dirichlet distribution (alpha=0.3)",
+    "seed": 42,
+    "note": "These are synthetic test partitions, not measurements from real organizations or separate client-owned capture data."
+  },
+  "models": {
+    "centralized_autoencoder": {
+      "threshold": 0.013007154688239098,
+      "test_partitions": {
+        "iid": [
+          {
+            "client": "client_1",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2720964207450694,
+            "precision": 0.737484963449616,
+            "recall": 0.9169702780441036,
+            "f1": 0.817491794310722,
+            "fpr": 0.12201275894201133,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 290,
+                "recall": 0.35517241379310344
+              },
+              "DDoS": {
+                "n": 25427,
+                "recall": 0.923781806740866
+              },
+              "PortScan": {
+                "n": 358,
+                "recall": 0.888268156424581
+              }
+            }
+          },
+          {
+            "client": "client_2",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2736095168527601,
+            "precision": 0.7463081466896382,
+            "recall": 0.9251716247139589,
+            "f1": 0.8261698794360057,
+            "fpr": 0.11845999138054877,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 277,
+                "recall": 0.3862815884476534
+              },
+              "DDoS": {
+                "n": 25557,
+                "recall": 0.9313299683061392
+              },
+              "PortScan": {
+                "n": 386,
+                "recall": 0.9041450777202072
+              }
+            }
+          },
+          {
+            "client": "client_3",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2751852238338725,
+            "precision": 0.7411223214557868,
+            "recall": 0.9219976489325395,
+            "f1": 0.8217242894318835,
+            "fpr": 0.12227357145942211,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 271,
+                "recall": 0.3874538745387454
+              },
+              "DDoS": {
+                "n": 25735,
+                "recall": 0.9277637458713814
+              },
+              "PortScan": {
+                "n": 365,
+                "recall": 0.9123287671232877
+              }
+            }
+          },
+          {
+            "client": "client_4",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2749139100490452,
+            "precision": 0.7415592763782178,
+            "recall": 0.919567280318846,
+            "f1": 0.8210255193682855,
+            "fpr": 0.12150823918831402,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 286,
+                "recall": 0.36013986013986016
+              },
+              "DDoS": {
+                "n": 25665,
+                "recall": 0.9262809273329436
+              },
+              "PortScan": {
+                "n": 394,
+                "recall": 0.8883248730964467
+              }
+            }
+          },
+          {
+            "client": "client_5",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2740477929667119,
+            "precision": 0.7405830832363569,
+            "recall": 0.9208361891706648,
+            "f1": 0.8209314956887772,
+            "fpr": 0.1217657543698252,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 288,
+                "recall": 0.4027777777777778
+              },
+              "DDoS": {
+                "n": 25627,
+                "recall": 0.927264213524798
+              },
+              "PortScan": {
+                "n": 347,
+                "recall": 0.8760806916426513
+              }
+            }
+          }
+        ],
+        "feature_skew": [
+          {
+            "client": "client_1",
+            "test_rows": 119205,
+            "attack_prevalence": 0.338341512520448,
+            "precision": 0.8243985522674048,
+            "recall": 0.9600813250024794,
+            "f1": 0.8870816247050468,
+            "fpr": 0.10457317459713716,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 582,
+                "recall": 0.7731958762886598
+              },
+              "DDoS": {
+                "n": 39409,
+                "recall": 0.9637646222943997
+              },
+              "PortScan": {
+                "n": 341,
+                "recall": 0.8533724340175953
+              }
+            }
+          },
+          {
+            "client": "client_2",
+            "test_rows": 70438,
+            "attack_prevalence": 0.16982310684573668,
+            "precision": 0.7663570834488495,
+            "recall": 0.9243437552248788,
+            "f1": 0.8379689276241,
+            "fpr": 0.0576475819139476,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 106,
+                "recall": 0.08490566037735849
+              },
+              "DDoS": {
+                "n": 11466,
+                "recall": 0.931013431013431
+              },
+              "PortScan": {
+                "n": 390,
+                "recall": 0.9564102564102565
+              }
+            }
+          },
+          {
+            "client": "client_3",
+            "test_rows": 103197,
+            "attack_prevalence": 0.2819849414227158,
+            "precision": 0.6982392076434395,
+            "recall": 0.9593470790378007,
+            "f1": 0.8082279030717119,
+            "fpr": 0.1628271050109991,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 182,
+                "recall": 0.25274725274725274
+              },
+              "DDoS": {
+                "n": 28531,
+                "recall": 0.9649504048228243
+              },
+              "PortScan": {
+                "n": 387,
+                "recall": 0.8785529715762274
+              }
+            }
+          },
+          {
+            "client": "client_4",
+            "test_rows": 106545,
+            "attack_prevalence": 0.20198976958092824,
+            "precision": 0.6551825925613561,
+            "recall": 0.7219460062264764,
+            "f1": 0.686945948933348,
+            "fpr": 0.0961728453142642,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 89,
+                "recall": 0.056179775280898875
+              },
+              "DDoS": {
+                "n": 20999,
+                "recall": 0.7224629744273536
+              },
+              "PortScan": {
+                "n": 433,
+                "recall": 0.8337182448036952
+              }
+            }
+          },
+          {
+            "client": "client_5",
+            "test_rows": 79765,
+            "attack_prevalence": 0.35551933805553815,
+            "precision": 0.7285898685493006,
+            "recall": 0.9753156075886875,
+            "f1": 0.8340897781932779,
+            "fpr": 0.2004201762405898,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 453,
+                "recall": 0.052980132450331126
+              },
+              "DDoS": {
+                "n": 27606,
+                "recall": 0.9905455335796566
+              },
+              "PortScan": {
+                "n": 299,
+                "recall": 0.9665551839464883
+              }
+            }
+          }
+        ]
+      }
+    },
+    "fedavg_iid": {
+      "threshold": 0.033044733107089996,
+      "test_partitions": {
+        "iid": [
+          {
+            "client": "client_1",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2720964207450694,
+            "precision": 0.7250008275131574,
+            "recall": 0.84,
+            "f1": 0.7782752371815371,
+            "fpr": 0.11910257329223711,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 290,
+                "recall": 0.027586206896551724
+              },
+              "DDoS": {
+                "n": 25427,
+                "recall": 0.8478389113934007
+              },
+              "PortScan": {
+                "n": 358,
+                "recall": 0.9413407821229051
+              }
+            }
+          },
+          {
+            "client": "client_2",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2736095168527601,
+            "precision": 0.7326238556367122,
+            "recall": 0.8454233409610984,
+            "f1": 0.7849921206862971,
+            "fpr": 0.1162189340611981,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 277,
+                "recall": 0.02888086642599278
+              },
+              "DDoS": {
+                "n": 25557,
+                "recall": 0.8526431114763079
+              },
+              "PortScan": {
+                "n": 386,
+                "recall": 0.9533678756476683
+              }
+            }
+          },
+          {
+            "client": "client_3",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2751852238338725,
+            "precision": 0.7289389277999607,
+            "recall": 0.8445641045087406,
+            "f1": 0.7825032938076416,
+            "fpr": 0.1192358081746066,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 271,
+                "recall": 0.01107011070110701
+              },
+              "DDoS": {
+                "n": 25735,
+                "recall": 0.85156401787449
+              },
+              "PortScan": {
+                "n": 365,
+                "recall": 0.9698630136986301
+              }
+            }
+          },
+          {
+            "client": "client_4",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2749139100490452,
+            "precision": 0.7280283865032691,
+            "recall": 0.8411083697096223,
+            "f1": 0.7804938184635977,
+            "fpr": 0.11913362596243794,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 286,
+                "recall": 0.02097902097902098
+              },
+              "DDoS": {
+                "n": 25665,
+                "recall": 0.8487044613286577
+              },
+              "PortScan": {
+                "n": 394,
+                "recall": 0.9416243654822335
+              }
+            }
+          },
+          {
+            "client": "client_5",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2740477929667119,
+            "precision": 0.7286834475487612,
+            "recall": 0.8421673901454573,
+            "f1": 0.7813261737379447,
+            "fpr": 0.11837339006439743,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 288,
+                "recall": 0.03125
+              },
+              "DDoS": {
+                "n": 25627,
+                "recall": 0.8499629297225583
+              },
+              "PortScan": {
+                "n": 347,
+                "recall": 0.9394812680115274
+              }
+            }
+          }
+        ],
+        "feature_skew": [
+          {
+            "client": "client_1",
+            "test_rows": 119205,
+            "attack_prevalence": 0.338341512520448,
+            "precision": 0.8230182280627385,
+            "recall": 0.8664831895269265,
+            "f1": 0.8441916080875426,
+            "fpr": 0.09527975352782321,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 582,
+                "recall": 0.030927835051546393
+              },
+              "DDoS": {
+                "n": 39409,
+                "recall": 0.8778959121012967
+              },
+              "PortScan": {
+                "n": 341,
+                "recall": 0.9736070381231672
+              }
+            }
+          },
+          {
+            "client": "client_2",
+            "test_rows": 70438,
+            "attack_prevalence": 0.16982310684573668,
+            "precision": 0.7528038799636253,
+            "recall": 0.8304631332553085,
+            "f1": 0.7897289132681453,
+            "fpr": 0.055783569327587386,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 106,
+                "recall": 0.02830188679245283
+              },
+              "DDoS": {
+                "n": 11466,
+                "recall": 0.8324611896040467
+              },
+              "PortScan": {
+                "n": 390,
+                "recall": 0.9897435897435898
+              }
+            }
+          },
+          {
+            "client": "client_3",
+            "test_rows": 103197,
+            "attack_prevalence": 0.2819849414227158,
+            "precision": 0.6913780246342154,
+            "recall": 0.9239518900343643,
+            "f1": 0.7909220609216197,
+            "fpr": 0.1619768681593047,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 182,
+                "recall": 0.07142857142857142
+              },
+              "DDoS": {
+                "n": 28531,
+                "recall": 0.9296554624794083
+              },
+              "PortScan": {
+                "n": 387,
+                "recall": 0.9043927648578811
+              }
+            }
+          },
+          {
+            "client": "client_4",
+            "test_rows": 106545,
+            "attack_prevalence": 0.20198976958092824,
+            "precision": 0.5904358655043587,
+            "recall": 0.5507643696854235,
+            "f1": 0.5699105683238773,
+            "fpr": 0.09670210764019571,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 89,
+                "recall": 0.0
+              },
+              "DDoS": {
+                "n": 20999,
+                "recall": 0.5455021667698462
+              },
+              "PortScan": {
+                "n": 433,
+                "recall": 0.9191685912240185
+              }
+            }
+          },
+          {
+            "client": "client_5",
+            "test_rows": 79765,
+            "attack_prevalence": 0.35551933805553815,
+            "precision": 0.7259404662669069,
+            "recall": 0.9520064884688624,
+            "f1": 0.8237447938120738,
+            "fpr": 0.19826093722644775,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 453,
+                "recall": 0.0
+              },
+              "DDoS": {
+                "n": 27606,
+                "recall": 0.9674346156632616
+              },
+              "PortScan": {
+                "n": 299,
+                "recall": 0.9698996655518395
+              }
+            }
+          }
+        ]
+      }
+    },
+    "fedavg_feature_skew": {
+      "threshold": 0.03266509622335434,
+      "test_partitions": {
+        "iid": [
+          {
+            "client": "client_1",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2720964207450694,
+            "precision": 0.7407108740152596,
+            "recall": 0.9158964525407478,
+            "f1": 0.8190407599842242,
+            "fpr": 0.11984803956705613,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 290,
+                "recall": 0.0
+              },
+              "DDoS": {
+                "n": 25427,
+                "recall": 0.930035002163055
+              },
+              "PortScan": {
+                "n": 358,
+                "recall": 0.6536312849162011
+              }
+            }
+          },
+          {
+            "client": "client_2",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2736095168527601,
+            "precision": 0.74584374325283,
+            "recall": 0.9222349351639969,
+            "f1": 0.8247130847018298,
+            "fpr": 0.11837379686826606,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 277,
+                "recall": 0.0
+              },
+              "DDoS": {
+                "n": 25557,
+                "recall": 0.9351254059553156
+              },
+              "PortScan": {
+                "n": 386,
+                "recall": 0.7305699481865285
+              }
+            }
+          },
+          {
+            "client": "client_3",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2751852238338725,
+            "precision": 0.7445947189253841,
+            "recall": 0.9206704334306625,
+            "f1": 0.823323951303876,
+            "fpr": 0.11989806936466117,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 271,
+                "recall": 0.0
+              },
+              "DDoS": {
+                "n": 25735,
+                "recall": 0.9333980959782398
+              },
+              "PortScan": {
+                "n": 365,
+                "recall": 0.7068493150684931
+              }
+            }
+          },
+          {
+            "client": "client_4",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2749139100490452,
+            "precision": 0.7435147859802443,
+            "recall": 0.9171379768457013,
+            "f1": 0.8212501274599776,
+            "fpr": 0.1199539468950133,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 286,
+                "recall": 0.006993006993006993
+              },
+              "DDoS": {
+                "n": 25665,
+                "recall": 0.9310734463276836
+              },
+              "PortScan": {
+                "n": 394,
+                "recall": 0.6700507614213198
+              }
+            }
+          },
+          {
+            "client": "client_5",
+            "test_rows": 95830,
+            "attack_prevalence": 0.2740477929667119,
+            "precision": 0.7447740025898748,
+            "recall": 0.9198080877313228,
+            "f1": 0.823088455772114,
+            "fpr": 0.11899149034038639,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 288,
+                "recall": 0.006944444444444444
+              },
+              "DDoS": {
+                "n": 25627,
+                "recall": 0.9330783938814532
+              },
+              "PortScan": {
+                "n": 347,
+                "recall": 0.6974063400576369
+              }
+            }
+          }
+        ],
+        "feature_skew": [
+          {
+            "client": "client_1",
+            "test_rows": 119205,
+            "attack_prevalence": 0.338341512520448,
+            "precision": 0.8331171543517928,
+            "recall": 0.9396013091341863,
+            "f1": 0.8831610715575805,
+            "fpr": 0.09624332788153107,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 582,
+                "recall": 0.006872852233676976
+              },
+              "DDoS": {
+                "n": 39409,
+                "recall": 0.9569895201603694
+              },
+              "PortScan": {
+                "n": 341,
+                "recall": 0.5219941348973607
+              }
+            }
+          },
+          {
+            "client": "client_2",
+            "test_rows": 70438,
+            "attack_prevalence": 0.16982310684573668,
+            "precision": 0.7634918421419606,
+            "recall": 0.9153987627487042,
+            "f1": 0.8325729927007299,
+            "fpr": 0.058006703604897736,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 106,
+                "recall": 0.0
+              },
+              "DDoS": {
+                "n": 11466,
+                "recall": 0.9267399267399268
+              },
+              "PortScan": {
+                "n": 390,
+                "recall": 0.8307692307692308
+              }
+            }
+          },
+          {
+            "client": "client_3",
+            "test_rows": 103197,
+            "attack_prevalence": 0.2819849414227158,
+            "precision": 0.6981221832749124,
+            "recall": 0.9581786941580756,
+            "f1": 0.8077346465816918,
+            "fpr": 0.16271913842665695,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 182,
+                "recall": 0.0
+              },
+              "DDoS": {
+                "n": 28531,
+                "recall": 0.9679296204128842
+              },
+              "PortScan": {
+                "n": 387,
+                "recall": 0.689922480620155
+              }
+            }
+          },
+          {
+            "client": "client_4",
+            "test_rows": 106545,
+            "attack_prevalence": 0.20198976958092824,
+            "precision": 0.6646078829744007,
+            "recall": 0.760001858649691,
+            "f1": 0.7091110099499253,
+            "fpr": 0.09707847196085811,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 89,
+                "recall": 0.0
+              },
+              "DDoS": {
+                "n": 20999,
+                "recall": 0.7680841944854517
+              },
+              "PortScan": {
+                "n": 433,
+                "recall": 0.5242494226327945
+              }
+            }
+          },
+          {
+            "client": "client_5",
+            "test_rows": 79765,
+            "attack_prevalence": 0.35551933805553815,
+            "precision": 0.7290730262810005,
+            "recall": 0.9723887439170604,
+            "f1": 0.8333333333333334,
+            "fpr": 0.19933083043165328,
+            "per_attack_recall": {
+              "Bot": {
+                "n": 453,
+                "recall": 0.0
+              },
+              "DDoS": {
+                "n": 27606,
+                "recall": 0.9885894370788959
+              },
+              "PortScan": {
+                "n": 299,
+                "recall": 0.9498327759197325
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

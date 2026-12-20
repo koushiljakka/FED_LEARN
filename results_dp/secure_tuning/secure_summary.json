@@ -1,0 +1,83 @@
+{
+  "protocol": {
+    "partition": "iid",
+    "epsilon_target": 8.0,
+    "delta": 8.788574150518394e-07,
+    "seed": 42,
+    "validation_fpr_cap": 0.1,
+    "baseline_validation_macro_attack_recall_mean": 0.6754801933594665,
+    "required_validation_macro_attack_recall": 0.6254801933594665,
+    "secure_mode": true,
+    "cryptographic_rng_enabled": true,
+    "end_to_end_record_level_guarantee": false,
+    "preprocessing_included_in_accounting": false,
+    "secure_aggregation": false,
+    "held_out_test_loaded_or_used": false,
+    "selected_model": null,
+    "status": "Closed as unresolved negative result: no secure-mode validation-only candidate met the internal 0.6255 macro attack recall target under the 10% benign FPR cap. The test split was never loaded or used."
+  },
+  "runs": [
+    {
+      "name": "baseline_rounds5_lr0005",
+      "architecture": "baseline",
+      "hidden_sizes": [64, 32, 16],
+      "rounds": 5,
+      "local_epochs": 3,
+      "batch_size": 512,
+      "learning_rate": 0.0005,
+      "max_grad_norm": 0.5,
+      "epsilon_spent_max_client": 7.994915670695367,
+      "delta": 8.788574150518394e-07,
+      "validation_macro_attack_recall": 0.5805370045206029,
+      "validation_attack_recall": 0.8721440000951752,
+      "validation_fpr": 0.09980489348238768,
+      "threshold": 0.077421740218997,
+      "meets_utility_target": false,
+      "metrics_file": "results_dp/secure_tuning/iid/epsilon_8/seed_42/metrics.json"
+    },
+    {
+      "name": "baseline_rounds3_lr0005",
+      "architecture": "baseline",
+      "hidden_sizes": [64, 32, 16],
+      "rounds": 3,
+      "local_epochs": 3,
+      "batch_size": 512,
+      "learning_rate": 0.0005,
+      "max_grad_norm": 0.5,
+      "epsilon_spent_max_client": 7.991764341379974,
+      "delta": 8.788574150518394e-07,
+      "validation_macro_attack_recall": 0.5714366832541934,
+      "validation_attack_recall": 0.849379279166741,
+      "validation_fpr": 0.09979171060957603,
+      "threshold": 0.1406343370676041,
+      "meets_utility_target": false,
+      "metrics_file": "results_dp/secure_tuning/baseline_rounds3/iid/epsilon_8/seed_42/metrics.json"
+    },
+    {
+      "name": "compact_rounds5_lr0002",
+      "architecture": "compact",
+      "hidden_sizes": [32, 16, 8],
+      "rounds": 5,
+      "local_epochs": 3,
+      "batch_size": 512,
+      "learning_rate": 0.0002,
+      "max_grad_norm": 0.5,
+      "epsilon_spent_max_client": 7.994915670695367,
+      "delta": 8.788574150518394e-07,
+      "validation_macro_attack_recall": 0.5019584970618028,
+      "validation_attack_recall": 0.7985795099666292,
+      "validation_fpr": 0.09993935878506645,
+      "threshold": 0.36972857847809787,
+      "meets_utility_target": false,
+      "metrics_file": "results_dp/secure_tuning/compact_lr0002/iid/epsilon_8/seed_42/metrics.json"
+    }
+  ],
+  "excluded_runs": [
+    {
+      "name": "baseline_lr001",
+      "reason": "Directory exists but WSL stopped responding before metrics.json or model.pt could be saved."
+    }
+  ],
+  "best_validation_run": "baseline_rounds5_lr0005",
+  "privacy_scope_note": "Opacus secure_mode covers CSPRNG sampling and Gaussian noise during DP-SGD training on fixed preprocessed tensors only. It does not cover data-dependent cleaning, feature selection, scaler fitting, artifact release, or secure aggregation."
+}

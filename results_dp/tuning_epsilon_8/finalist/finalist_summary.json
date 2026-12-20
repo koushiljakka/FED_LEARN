@@ -1,0 +1,49 @@
+{
+  "protocol": {
+    "epsilon": 8,
+    "max_grad_norm": 0.5,
+    "learning_rate": 0.0005,
+    "validation_fpr_cap": 0.1,
+    "baseline_validation_macro_attack_recall_mean": 0.6754801933594665,
+    "required_validation_macro_attack_recall": 0.6254801933594665,
+    "validation_macro_attack_recall_mean": 0.5832431913875282,
+    "validation_macro_attack_recall_sd": 0.034332667633517104,
+    "meets_utility_target": false,
+    "test_split_loaded_or_used": false,
+    "seeds": [
+      42,
+      43,
+      44
+    ]
+  },
+  "runs": [
+    {
+      "seed": 42,
+      "validation_macro_attack_recall": 0.6181962104878246,
+      "validation_attack_recall": 0.9035458714777737,
+      "validation_fpr": 0.09959660409196372,
+      "threshold": 0.0720011236518621,
+      "epsilon_spent_max_client": 7.994915670695367,
+      "checkpoint": "C:\\Users\\koush\\Desktop\\VIT\\FED LEARN\\results_dp\\tuning_epsilon_8\\clip_0.5_lr_0.0005\\iid\\epsilon_8\\seed_42\\model.pt"
+    },
+    {
+      "seed": 43,
+      "validation_macro_attack_recall": 0.5819668950663562,
+      "validation_attack_recall": 0.8987752139955149,
+      "validation_fpr": 0.09954650917527948,
+      "threshold": 0.07216369397938252,
+      "epsilon_spent_max_client": 7.994915670695367,
+      "checkpoint": "C:\\Users\\koush\\Desktop\\VIT\\FED LEARN\\results_dp\\tuning_epsilon_8\\finalist\\iid\\epsilon_8\\seed_43\\model.pt"
+    },
+    {
+      "seed": 44,
+      "validation_macro_attack_recall": 0.549566468608404,
+      "validation_attack_recall": 0.8687355378291723,
+      "validation_fpr": 0.09987344442100822,
+      "threshold": 0.09764053165912635,
+      "epsilon_spent_max_client": 7.994915670695367,
+      "checkpoint": "C:\\Users\\koush\\Desktop\\VIT\\FED LEARN\\results_dp\\tuning_epsilon_8\\finalist\\iid\\epsilon_8\\seed_44\\model.pt"
+    }
+  ],
+  "next_step": "No model selected: try another validation-only tuning round or report the measured privacy-utility gap."
+}

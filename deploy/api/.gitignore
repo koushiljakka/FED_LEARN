@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+api-env/
+build/
+build_golden_*.csv
+pins.txt
+*.parquet

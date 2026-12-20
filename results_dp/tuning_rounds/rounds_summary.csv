@@ -1,0 +1,4 @@
+rounds,local_epochs,batch_size,learning_rate,max_grad_norm,epsilon_target,epsilon_spent_max_client,validation_macro_attack_recall,validation_attack_recall,validation_fpr,threshold,source,checkpoint
+3,3,512,0.0005,0.5,8,7.991764341379974,0.6012609660824216,0.860663490193979,0.09984180552626028,0.10565398711711169,validation-only DP training,C:\Users\koush\Desktop\VIT\FED LEARN\results_dp\tuning_rounds\rounds_3\iid\epsilon_8\seed_42\model.pt
+5,3,512,0.0005,0.5,8,7.994915670695367,0.6181962104878246,0.9035458714777737,0.09959660409196372,0.0720011236518621,reused completed validation-only 5-round finalist,C:\Users\koush\Desktop\VIT\FED LEARN\results_dp\tuning_epsilon_8\clip_0.5_lr_0.0005\iid\epsilon_8\seed_42\model.pt
+8,3,512,0.0005,0.5,8,7.996758776298623,0.6149807321969201,0.8783898733574841,0.09992353933769248,0.05038579326123009,validation-only DP training,C:\Users\koush\Desktop\VIT\FED LEARN\results_dp\tuning_rounds\rounds_8\iid\epsilon_8\seed_42\model.pt

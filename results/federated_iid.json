@@ -1,0 +1,146 @@
+{
+  "pr_auc": 0.9440881236101972,
+  "roc_auc": 0.9726076696472906,
+  "test_attack_prevalence": 0.30725317350309816,
+  "f1": {
+    "threshold": 0.02900644578039646,
+    "precision": 0.8847392104598982,
+    "recall": 0.8542550788726032,
+    "f1": 0.8692299550945736,
+    "fpr": 0.04936006432309173
+  },
+  "p95": {
+    "threshold": 0.028787491843104362,
+    "precision": 0.883838663103247,
+    "recall": 0.8550455880080359,
+    "f1": 0.869203742473815,
+    "fpr": 0.049842487511039056
+  },
+  "per_attack": {
+    "Bot": {
+      "n": 719,
+      "recall_f1": 0.016689847009735744,
+      "recall_p95": 0.016689847009735744
+    },
+    "DDoS": {
+      "n": 64007,
+      "recall_f1": 0.9318512037745872,
+      "recall_p95": 0.9326948614995235
+    },
+    "DoS GoldenEye": {
+      "n": 5143,
+      "recall_f1": 0.6344545984833755,
+      "recall_p95": 0.6451487458681703
+    },
+    "DoS Hulk": {
+      "n": 86423,
+      "recall_f1": 0.8637399766265924,
+      "recall_p95": 0.8640176804785763
+    },
+    "DoS Slowhttptest": {
+      "n": 2614,
+      "recall_f1": 0.9590665646518746,
+      "recall_p95": 0.9590665646518746
+    },
+    "DoS slowloris": {
+      "n": 2692,
+      "recall_f1": 0.9695393759286776,
+      "recall_p95": 0.9695393759286776
+    },
+    "FTP-Patator": {
+      "n": 2966,
+      "recall_f1": 0.009777478084962913,
+      "recall_p95": 0.009777478084962913
+    },
+    "Heartbleed": {
+      "n": 5,
+      "recall_f1": 1.0,
+      "recall_p95": 1.0
+    },
+    "Infiltration": {
+      "n": 18,
+      "recall_f1": 1.0,
+      "recall_p95": 1.0
+    },
+    "PortScan": {
+      "n": 978,
+      "recall_f1": 0.9488752556237219,
+      "recall_p95": 0.9488752556237219
+    },
+    "SSH-Patator": {
+      "n": 1610,
+      "recall_f1": 0.009316770186335404,
+      "recall_p95": 0.009316770186335404
+    },
+    "Web Attack - Brute Force": {
+      "n": 735,
+      "recall_f1": 0.04897959183673469,
+      "recall_p95": 0.04897959183673469
+    },
+    "Web Attack - Sql Injection": {
+      "n": 10,
+      "recall_f1": 0.1,
+      "recall_p95": 0.1
+    },
+    "Web Attack - XSS": {
+      "n": 326,
+      "recall_f1": 0.027607361963190184,
+      "recall_p95": 0.027607361963190184
+    }
+  },
+  "run": {
+    "algorithm": "FedAvg",
+    "architecture": "fully-connected autoencoder [64, 32, 16]",
+    "partition": "iid",
+    "dirichlet_alpha": null,
+    "clients": 5,
+    "client_train_rows": [
+      227601,
+      227601,
+      227601,
+      227600,
+      227600
+    ],
+    "rounds": 5,
+    "local_epochs": 3,
+    "batch_size": 512,
+    "learning_rate": 0.001,
+    "seed": 42,
+    "device": "cpu",
+    "n_parameters": 14100,
+    "download_bytes_estimate": 1410000,
+    "upload_bytes_estimate": 1410000,
+    "total_communication_bytes_estimate": 2820000,
+    "elapsed_seconds": 368.13649239999995,
+    "threshold_selection": "validation labels for f1; benign validation 95th percentile for p95",
+    "privacy_note": "Raw rows remain client-local in this simulation; updates are unprotected.",
+    "partition_note": "Random balanced partition of benign rows."
+  },
+  "round_history": [
+    {
+      "round": 1,
+      "weighted_local_train_mse": 0.09957119876689692,
+      "round_seconds": 86.66177740000012
+    },
+    {
+      "round": 2,
+      "weighted_local_train_mse": 0.02546634208637305,
+      "round_seconds": 82.67506879999996
+    },
+    {
+      "round": 3,
+      "weighted_local_train_mse": 0.012509440315659997,
+      "round_seconds": 76.35859110000001
+    },
+    {
+      "round": 4,
+      "weighted_local_train_mse": 0.009905899954902387,
+      "round_seconds": 55.21750450000013
+    },
+    {
+      "round": 5,
+      "weighted_local_train_mse": 0.008693939768708777,
+      "round_seconds": 63.70783749999987
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+name: api-ci
+
+on:
+  push:
+    paths: ["deploy/api/**", ".github/workflows/api-ci.yml"]
+  pull_request:
+    paths: ["deploy/api/**"]
+
+defaults:
+  run:
+    working-directory: deploy/api
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+      - name: Tests
+        run: pytest -q
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and smoke-test image
+        run: |
+          docker build -t fl-nids-api .
+          docker run -d --name api -p 8000:8000 fl-nids-api
+          for i in $(seq 1 30); do curl -fs localhost:8000/health && break; sleep 2; done
+          curl -fs localhost:8000/health | grep '"model_loaded":true'
+          docker rm -f api

@@ -1,0 +1,502 @@
+{
+  "protocol": {
+    "validation_data": "C:\\Users\\koush\\Desktop\\VIT\\FED LEARN\\data\\processed_capture\\val.parquet",
+    "test_data": "C:\\Users\\koush\\Desktop\\VIT\\FED LEARN\\data\\raw\\Friday-WorkingHours-Morning.pcap_ISCX.csv",
+    "thresholds_selected_using_test_labels": false,
+    "candidate_thresholds": "model-specific benign p80/p90/p95/p99 and validation-label F1 optimum",
+    "validation_attack_types": [
+      "Infiltration",
+      "Web Attack - Brute Force",
+      "Web Attack - Sql Injection",
+      "Web Attack - XSS"
+    ],
+    "bot_in_validation": false,
+    "invalid_test_rows_not_scored": 122,
+    "note": "Each model is evaluated with its own matching Thursday-trained scaler/model and thresholds. Friday metrics are a single held-out capture comparison."
+  },
+  "models": {
+    "centralized_autoencoder": {
+      "friday_morning_pr_auc": 0.024325632490831077,
+      "friday_morning_roc_auc": 0.6789934647016453,
+      "thresholds": {
+        "benign_p80": {
+          "threshold": 0.003550188383087516,
+          "validation": {
+            "precision": 0.02905144216473387,
+            "recall": 0.8967416245984396,
+            "f1": 0.05627961232160601,
+            "false_positive_rate": 0.20000245003460673,
+            "flagged": 67260
+          },
+          "friday_morning": {
+            "precision": 0.0156516214733316,
+            "recall": 0.2770961145194274,
+            "f1": 0.02962962962962963,
+            "false_positive_rate": 0.1803974491280993,
+            "flagged": 34629
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 34087,
+              "rate": 0.1803974491280993,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 542,
+              "rate": 0.2770961145194274,
+              "meaning": "attack_recall"
+            }
+          }
+        },
+        "benign_p90": {
+          "threshold": 0.006474260240793228,
+          "validation": {
+            "precision": 0.004026231508311728,
+            "recall": 0.060578246902248736,
+            "f1": 0.007550623498455554,
+            "false_positive_rate": 0.10000122501730337,
+            "flagged": 32785
+          },
+          "friday_morning": {
+            "precision": 0.029908318425760288,
+            "recall": 0.27351738241308793,
+            "f1": 0.05392058052811933,
+            "false_positive_rate": 0.09183668069116986,
+            "flagged": 17888
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 17353,
+              "rate": 0.09183668069116986,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 535,
+              "rate": 0.27351738241308793,
+              "meaning": "attack_recall"
+            }
+          }
+        },
+        "benign_p95": {
+          "threshold": 0.013007154688239098,
+          "validation": {
+            "precision": 0.007537535712114765,
+            "recall": 0.056906837999082145,
+            "f1": 0.013311862587224907,
+            "false_positive_rate": 0.050002143780280894,
+            "flagged": 16451
+          },
+          "friday_morning": {
+            "precision": 0.07137129109863673,
+            "recall": 0.27300613496932513,
+            "f1": 0.11315956770502225,
+            "false_positive_rate": 0.0367706596808764,
+            "flagged": 7482
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 6948,
+              "rate": 0.0367706596808764,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 534,
+              "rate": 0.27300613496932513,
+              "meaning": "attack_recall"
+            }
+          }
+        },
+        "benign_p99": {
+          "threshold": 0.05985316261649132,
+          "validation": {
+            "precision": 0.0054811205846528625,
+            "recall": 0.008260670032124828,
+            "f1": 0.006589785831960461,
+            "false_positive_rate": 0.010002266282011233,
+            "flagged": 3284
+          },
+          "friday_morning": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.002730808922759387,
+            "flagged": 516
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 516,
+              "rate": 0.002730808922759387,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 0,
+              "rate": 0.0,
+              "meaning": "attack_recall"
+            }
+          }
+        },
+        "validation_f1": {
+          "threshold": 0.003871898865327239,
+          "validation": {
+            "precision": 0.031087829237246647,
+            "recall": 0.8742542450665443,
+            "f1": 0.06004065745307846,
+            "false_positive_rate": 0.18183238088237996,
+            "flagged": 61278
+          },
+          "friday_morning": {
+            "precision": 0.017205256809091487,
+            "recall": 0.2770961145194274,
+            "f1": 0.032398828381851874,
+            "false_positive_rate": 0.16384853536556324,
+            "flagged": 31502
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 30960,
+              "rate": 0.16384853536556324,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 542,
+              "rate": 0.2770961145194274,
+              "meaning": "attack_recall"
+            }
+          }
+        }
+      }
+    },
+    "fedavg_iid": {
+      "friday_morning_pr_auc": 0.02099670839209144,
+      "friday_morning_roc_auc": 0.7192506138730188,
+      "thresholds": {
+        "benign_p80": {
+          "threshold": 0.008682281710207462,
+          "validation": {
+            "precision": 0.0022306423027562182,
+            "recall": 0.06700321248279027,
+            "f1": 0.004317546687170085,
+            "false_positive_rate": 0.20000245003460673,
+            "flagged": 65452
+          },
+          "friday_morning": {
+            "precision": 0.029976542469041516,
+            "recall": 0.5618609406952966,
+            "f1": 0.056916463825159254,
+            "false_positive_rate": 0.18820883279087613,
+            "flagged": 36662
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 35563,
+              "rate": 0.18820883279087613,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 1099,
+              "rate": 0.5618609406952966,
+              "meaning": "attack_recall"
+            }
+          }
+        },
+        "benign_p90": {
+          "threshold": 0.016243238002061844,
+          "validation": {
+            "precision": 0.004086985695550066,
+            "recall": 0.06149609912804038,
+            "f1": 0.007664588457358577,
+            "false_positive_rate": 0.10000122501730337,
+            "flagged": 32787
+          },
+          "friday_morning": {
+            "precision": 0.03162008526764567,
+            "recall": 0.27300613496932513,
+            "f1": 0.05667586499681596,
+            "false_positive_rate": 0.08654970760233918,
+            "flagged": 16888
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 16354,
+              "rate": 0.08654970760233918,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 534,
+              "rate": 0.27300613496932513,
+              "meaning": "attack_recall"
+            }
+          }
+        },
+        "benign_p95": {
+          "threshold": 0.033044733107089996,
+          "validation": {
+            "precision": 0.004208343498414247,
+            "recall": 0.03166590178981184,
+            "f1": 0.007429340511440108,
+            "false_positive_rate": 0.050002143780280894,
+            "flagged": 16396
+          },
+          "friday_morning": {
+            "precision": 0.005875237601520649,
+            "recall": 0.017382413087934562,
+            "f1": 0.008782125791037066,
+            "false_positive_rate": 0.030446402582625494,
+            "flagged": 5787
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 5753,
+              "rate": 0.030446402582625494,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 34,
+              "rate": 0.017382413087934562,
+              "meaning": "attack_recall"
+            }
+          }
+        },
+        "benign_p99": {
+          "threshold": 0.10213398933410645,
+          "validation": {
+            "precision": 0.006993006993006993,
+            "recall": 0.010555300596603947,
+            "f1": 0.008412582297000731,
+            "false_positive_rate": 0.010002266282011233,
+            "flagged": 3289
+          },
+          "friday_morning": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0038845227699716863,
+            "flagged": 734
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 734,
+              "rate": 0.0038845227699716863,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 0,
+              "rate": 0.0,
+              "meaning": "attack_recall"
+            }
+          }
+        },
+        "validation_f1": {
+          "threshold": 0.005326623097062111,
+          "validation": {
+            "precision": 0.018661015956096323,
+            "recall": 0.8770078017439192,
+            "f1": 0.036544437538844,
+            "false_positive_rate": 0.3077702847552722,
+            "flagged": 102406
+          },
+          "friday_morning": {
+            "precision": 0.022449273276730464,
+            "recall": 0.6380368098159509,
+            "f1": 0.043372489052616946,
+            "false_positive_rate": 0.28760286840782195,
+            "flagged": 55592
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 54344,
+              "rate": 0.28760286840782195,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 1248,
+              "rate": 0.6380368098159509,
+              "meaning": "attack_recall"
+            }
+          }
+        }
+      }
+    },
+    "fedavg_feature_skew": {
+      "friday_morning_pr_auc": 0.019446215650756334,
+      "friday_morning_roc_auc": 0.6912910294641192,
+      "thresholds": {
+        "benign_p80": {
+          "threshold": 0.008910118602216244,
+          "validation": {
+            "precision": 0.0021086730639936434,
+            "recall": 0.06333180357962367,
+            "f1": 0.004081451577126125,
+            "false_positive_rate": 0.20000245003460673,
+            "flagged": 65444
+          },
+          "friday_morning": {
+            "precision": 0.015912255278038245,
+            "recall": 0.28629856850715746,
+            "f1": 0.030148859996231393,
+            "false_positive_rate": 0.18328702601148422,
+            "flagged": 35193
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 34633,
+              "rate": 0.18328702601148422,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 560,
+              "rate": 0.28629856850715746,
+              "meaning": "attack_recall"
+            }
+          }
+        },
+        "benign_p90": {
+          "threshold": 0.016446443274617195,
+          "validation": {
+            "precision": 0.003935086327862851,
+            "recall": 0.05920146856356127,
+            "f1": 0.007379651611796001,
+            "false_positive_rate": 0.10000122501730337,
+            "flagged": 32782
+          },
+          "friday_morning": {
+            "precision": 0.03067413783143666,
+            "recall": 0.2714723926380368,
+            "f1": 0.055120153630560026,
+            "false_positive_rate": 0.08880421264322193,
+            "flagged": 17311
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 16780,
+              "rate": 0.08880421264322193,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 531,
+              "rate": 0.2714723926380368,
+              "meaning": "attack_recall"
+            }
+          }
+        },
+        "benign_p95": {
+          "threshold": 0.03266509622335434,
+          "validation": {
+            "precision": 0.006933884800194636,
+            "recall": 0.05231757687012391,
+            "f1": 0.012244897959183673,
+            "false_positive_rate": 0.050002143780280894,
+            "flagged": 16441
+          },
+          "friday_morning": {
+            "precision": 0.0005618766680713583,
+            "recall": 0.002044989775051125,
+            "f1": 0.0008815426997245179,
+            "false_positive_rate": 0.03765446799502527,
+            "flagged": 7119
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 7115,
+              "rate": 0.03765446799502527,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 4,
+              "rate": 0.002044989775051125,
+              "meaning": "attack_recall"
+            }
+          }
+        },
+        "benign_p99": {
+          "threshold": 0.09050002694129944,
+          "validation": {
+            "precision": 0.00426829268292683,
+            "recall": 0.006424965580541533,
+            "f1": 0.005129144531965561,
+            "false_positive_rate": 0.010002266282011233,
+            "flagged": 3280
+          },
+          "friday_morning": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.011346616919372337,
+            "flagged": 2144
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 2144,
+              "rate": 0.011346616919372337,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 0,
+              "rate": 0.0,
+              "meaning": "attack_recall"
+            }
+          }
+        },
+        "validation_f1": {
+          "threshold": 0.005740386433899403,
+          "validation": {
+            "precision": 0.018185447839230373,
+            "recall": 0.8779256539697109,
+            "f1": 0.03563279409162452,
+            "false_positive_rate": 0.3163025302732401,
+            "flagged": 105194
+          },
+          "friday_morning": {
+            "precision": 0.022133352991043454,
+            "recall": 0.6140081799591002,
+            "f1": 0.042726528869757016,
+            "false_positive_rate": 0.2808128919584028,
+            "flagged": 54262
+          },
+          "friday_morning_by_label": {
+            "BENIGN": {
+              "rows": 188955,
+              "flagged": 53061,
+              "rate": 0.2808128919584028,
+              "meaning": "benign_false_alarm_rate"
+            },
+            "Bot": {
+              "rows": 1956,
+              "flagged": 1201,
+              "rate": 0.6140081799591002,
+              "meaning": "attack_recall"
+            }
+          }
+        }
+      }
+    }
+  }
+}

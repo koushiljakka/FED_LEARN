@@ -1,0 +1,4 @@
+seed,validation_macro_attack_recall,validation_attack_recall,validation_fpr,threshold,epsilon_spent_max_client,checkpoint
+42,0.6181962104878246,0.9035458714777737,0.09959660409196372,0.0720011236518621,7.994915670695367,C:\Users\koush\Desktop\VIT\FED LEARN\results_dp\tuning_epsilon_8\clip_0.5_lr_0.0005\iid\epsilon_8\seed_42\model.pt
+43,0.5819668950663562,0.8987752139955149,0.09954650917527948,0.07216369397938252,7.994915670695367,C:\Users\koush\Desktop\VIT\FED LEARN\results_dp\tuning_epsilon_8\finalist\iid\epsilon_8\seed_43\model.pt
+44,0.549566468608404,0.8687355378291723,0.09987344442100822,0.09764053165912635,7.994915670695367,C:\Users\koush\Desktop\VIT\FED LEARN\results_dp\tuning_epsilon_8\finalist\iid\epsilon_8\seed_44\model.pt

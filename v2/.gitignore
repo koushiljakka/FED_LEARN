@@ -1,0 +1,9 @@
+v2-env/
+certs/
+.flwr/
+outputs/
+logs/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/

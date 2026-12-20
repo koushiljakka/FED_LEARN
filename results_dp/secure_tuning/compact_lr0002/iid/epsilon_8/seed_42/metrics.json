@@ -1,0 +1,134 @@
+{
+  "validation_tuning": {
+    "threshold": 0.36972857847809787,
+    "fpr": 0.09993935878506645,
+    "attack_recall": 0.7985795099666292,
+    "macro_attack_recall": 0.5019584970618028,
+    "per_attack_recall": {
+      "Bot": 0.38526912181303113,
+      "DDoS": 0.7857388369840328,
+      "DoS GoldenEye": 0.2516041221077192,
+      "DoS Hulk": 0.8667145305479642,
+      "DoS Slowhttptest": 0.991583779648049,
+      "DoS slowloris": 0.6719910846953938,
+      "FTP-Patator": 0.9790893760539628,
+      "Heartbleed": 1.0,
+      "Infiltration": 0.8333333333333334,
+      "PortScan": 0.1935135135135135,
+      "SSH-Patator": 0.0018645121193287756,
+      "Web Attack - Brute Force": 0.04217687074829932,
+      "Web Attack - Sql Injection": 0.0,
+      "Web Attack - XSS": 0.024539877300613498
+    }
+  },
+  "privacy": {
+    "unit": "individual training flow record",
+    "target_epsilon": 8.0,
+    "delta": 8.788574150518394e-07,
+    "epsilon_spent_max_client": 7.994915670695367,
+    "record_level_dp_sgd_on_fixed_preprocessed_inputs": true,
+    "record_level_accounting_under_ideal_randomness": true,
+    "end_to_end_record_level_guarantee": false,
+    "preprocessing_included_in_accounting": false,
+    "privacy_scope": "DP-SGD model training conditional on fixed preprocessed inputs and IID routing; does not cover preprocessing, scaler fitting, feature selection, data cleaning, evaluation, logs, or release of preprocessing artifacts.",
+    "cryptographic_rng_enabled": true,
+    "privacy_security_status": "Opacus secure mode enabled for DP-SGD only; end-to-end privacy is not established.",
+    "clients": [
+      {
+        "client_id": 0,
+        "sample_rate": 0.002249867073283268,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 0.5
+      },
+      {
+        "client_id": 1,
+        "sample_rate": 0.002249876959853758,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 0.5
+      },
+      {
+        "client_id": 2,
+        "sample_rate": 0.002249876959853758,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 0.5
+      },
+      {
+        "client_id": 3,
+        "sample_rate": 0.002249876959853758,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 0.5
+      },
+      {
+        "client_id": 4,
+        "sample_rate": 0.002249876959853758,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 0.5
+      }
+    ],
+    "mechanism": "Opacus DP-SGD with per-record clipping and Gaussian noise",
+    "privacy_randomness": "Opacus secure_mode CSPRNG for noise and Poisson sampling.",
+    "secure_aggregation": false,
+    "note": "Single-machine FedAvg simulation. IID partitions support record-level DP-SGD accounting conditional on fixed preprocessed inputs; feature-skew routing depends on flow values. Secure aggregation is not implemented."
+  },
+  "run": {
+    "algorithm": "DP-FedAvg",
+    "partition": "iid",
+    "dirichlet_alpha": null,
+    "clients": 5,
+    "rounds": 5,
+    "local_epochs": 3,
+    "batch_size": 512,
+    "learning_rate": 0.0002,
+    "max_grad_norm": 0.5,
+    "architecture": "compact",
+    "hidden_sizes": [
+      32,
+      16,
+      8
+    ],
+    "reconstruction_loss": "mse",
+    "smooth_l1_beta": 0.1,
+    "seed": 42,
+    "device": "cpu",
+    "secure_mode": true,
+    "threshold_selection": "max macro attack recall under 10% validation benign FPR cap",
+    "validation_only": true
+  },
+  "round_history": [
+    {
+      "round": 1
+    },
+    {
+      "round": 2
+    },
+    {
+      "round": 3
+    },
+    {
+      "round": 4
+    },
+    {
+      "round": 5
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "pr_auc": 0.8916706165032127,
+  "roc_auc": 0.9609788387881416,
+  "test_attack_prevalence": 0.30711263591722204,
+  "f1": {
+    "threshold": 0.04993554949760437,
+    "precision": 0.8385343003586744,
+    "recall": 0.8816853150596927,
+    "f1": 0.8595685948160627,
+    "fpr": 0.07525027618045724
+  },
+  "p95": {
+    "threshold": 0.08885932713747025,
+    "precision": 0.873257099706033,
+    "recall": 0.7704314411311574,
+    "f1": 0.8186279931864221,
+    "fpr": 0.049562197948223086
+  },
+  "per_attack": {
+    "Bot": {
+      "n": 706,
+      "recall_f1": 0.3385269121813031,
+      "recall_p95": 0.025495750708215296
+    },
+    "DDoS": {
+      "n": 64005,
+      "recall_f1": 0.9828138426685415,
+      "recall_p95": 0.7439575033200532
+    },
+    "DoS GoldenEye": {
+      "n": 5143,
+      "recall_f1": 0.35349018082831035,
+      "recall_p95": 0.28349212521874395
+    },
+    "DoS Hulk": {
+      "n": 86356,
+      "recall_f1": 0.8942401222844968,
+      "recall_p95": 0.8665639909213025
+    },
+    "DoS Slowhttptest": {
+      "n": 2614,
+      "recall_f1": 0.9961744452945677,
+      "recall_p95": 0.9613618974751339
+    },
+    "DoS slowloris": {
+      "n": 2691,
+      "recall_f1": 0.9899665551839465,
+      "recall_p95": 0.9747305834262356
+    },
+    "FTP-Patator": {
+      "n": 2966,
+      "recall_f1": 0.006743088334457181,
+      "recall_p95": 0.0010114632501685772
+    },
+    "Heartbleed": {
+      "n": 5,
+      "recall_f1": 1.0,
+      "recall_p95": 1.0
+    },
+    "Infiltration": {
+      "n": 18,
+      "recall_f1": 1.0,
+      "recall_p95": 0.8333333333333334
+    },
+    "PortScan": {
+      "n": 925,
+      "recall_f1": 0.707027027027027,
+      "recall_p95": 0.40324324324324323
+    },
+    "SSH-Patator": {
+      "n": 1610,
+      "recall_f1": 0.010559006211180125,
+      "recall_p95": 0.009316770186335404
+    },
+    "Web Attack - Brute Force": {
+      "n": 735,
+      "recall_f1": 0.055782312925170066,
+      "recall_p95": 0.05442176870748299
+    },
+    "Web Attack - Sql Injection": {
+      "n": 11,
+      "recall_f1": 0.36363636363636365,
+      "recall_p95": 0.0
+    },
+    "Web Attack - XSS": {
+      "n": 326,
+      "recall_f1": 0.027607361963190184,
+      "recall_p95": 0.015337423312883436
+    }
+  },
+  "privacy": {
+    "unit": "individual training flow record",
+    "target_epsilon": 8.0,
+    "delta": 8.788574150518394e-07,
+    "epsilon_spent_max_client": 7.994915670695367,
+    "end_to_end_record_level_guarantee": false,
+    "clients": [
+      {
+        "client_id": 0,
+        "sample_rate": 0.002249867073283268,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 1.0
+      },
+      {
+        "client_id": 1,
+        "sample_rate": 0.002249876959853758,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 1.0
+      },
+      {
+        "client_id": 2,
+        "sample_rate": 0.002249876959853758,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 1.0
+      },
+      {
+        "client_id": 3,
+        "sample_rate": 0.002249876959853758,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 1.0
+      },
+      {
+        "client_id": 4,
+        "sample_rate": 0.002249876959853758,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 1.0
+      }
+    ],
+    "mechanism": "Opacus DP-SGD with per-record clipping and Gaussian noise",
+    "privacy_randomness": "Entropy-seeded PyTorch generators; not cryptographically secure; seeds are not saved.",
+    "secure_aggregation": false,
+    "note": "Single-machine FedAvg simulation. Accounting covers DP-SGD on fixed preprocessed inputs only; preprocessing and artifact release are not included. Secure aggregation is not implemented.",
+    "end_to_end_record_level_accounting_under_ideal_randomness": false,
+    "cryptographic_rng_enabled": false,
+    "privacy_security_status": "Exploratory accounting only; Opacus secure_mode is disabled.",
+    "record_level_dp_sgd_on_fixed_preprocessed_inputs": false,
+    "record_level_accounting_under_ideal_randomness": true,
+    "preprocessing_included_in_accounting": false,
+    "privacy_scope": "DP-SGD model training conditional on fixed preprocessed inputs and IID routing; does not cover preprocessing, scaler fitting, feature selection, data cleaning, evaluation, logs, or release of preprocessing artifacts."
+  },
+  "run": {
+    "algorithm": "DP-FedAvg",
+    "partition": "iid",
+    "dirichlet_alpha": null,
+    "clients": 5,
+    "rounds": 5,
+    "local_epochs": 3,
+    "batch_size": 512,
+    "learning_rate": 0.001,
+    "seed": 43,
+    "device": "cpu",
+    "threshold_selection": "validation labels for f1; benign validation p95 for p95"
+  },
+  "round_history": [
+    {
+      "round": 1
+    },
+    {
+      "round": 2
+    },
+    {
+      "round": 3
+    },
+    {
+      "round": 4
+    },
+    {
+      "round": 5
+    }
+  ]
+}

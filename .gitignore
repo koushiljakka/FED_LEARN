@@ -1,0 +1,41 @@
+# --- environments ---
+fl-env/
+.venv/
+v2/v2-env/
+deploy/api/api-env/
+*-env/
+
+# --- data (CIC-IDS2017 raw + processed splits are too large; get them from the dataset site) ---
+data/**
+!data/**/
+!data/**/*.json
+!data/**/preproc.joblib
+*.parquet
+
+# --- large / generated outputs ---
+results_grouped/prediction_demo.csv
+*_predictions.csv
+*_scored.csv
+deploy/api/build/
+deploy/api/build_golden_*.csv
+deploy/api/pins.txt
+*.zip
+
+# --- secrets / local runtime state ---
+v2/certs/
+v2/.flwr/
+*.key
+*.pem
+.env
+
+# --- course documents (kept out of the code repo) ---
+*.docx
+*.pptx
+*.pdf
+
+# --- tooling noise ---
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+*.egg-info/

@@ -1,0 +1,135 @@
+{
+  "validation_tuning": {
+    "threshold": 0.08956343516707421,
+    "fpr": 0.09980753005695,
+    "attack_recall": 0.8851592102836816,
+    "macro_attack_recall": 0.5786310890687545,
+    "per_attack_recall": {
+      "Bot": 0.3626062322946176,
+      "DDoS": 0.9791894509889698,
+      "DoS GoldenEye": 0.34240715535679567,
+      "DoS Hulk": 0.8797998980962527,
+      "DoS Slowhttptest": 0.9980872226472839,
+      "DoS slowloris": 0.9673105497771174,
+      "FTP-Patator": 0.6681281618887015,
+      "Heartbleed": 1.0,
+      "Infiltration": 0.8888888888888888,
+      "PortScan": 0.9383783783783783,
+      "SSH-Patator": 0.009322560596643879,
+      "Web Attack - Brute Force": 0.04217687074829932,
+      "Web Attack - Sql Injection": 0.0,
+      "Web Attack - XSS": 0.024539877300613498
+    }
+  },
+  "privacy": {
+    "unit": "individual training flow record",
+    "target_epsilon": 8.0,
+    "delta": 8.788574150518394e-07,
+    "epsilon_spent_max_client": 7.97395258304269,
+    "end_to_end_record_level_guarantee": false,
+    "end_to_end_record_level_accounting_under_ideal_randomness": false,
+    "cryptographic_rng_enabled": false,
+    "privacy_security_status": "Exploratory accounting only; Opacus secure_mode is disabled.",
+    "clients": [
+      {
+        "client_id": 0,
+        "sample_rate": 0.004499734146566536,
+        "planned_steps": 3345,
+        "accounted_steps": 3345,
+        "noise_multiplier": 0.601348876953125,
+        "epsilon": 7.97395258304269,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 0.5
+      },
+      {
+        "client_id": 1,
+        "sample_rate": 0.004499753919707516,
+        "planned_steps": 3345,
+        "accounted_steps": 3345,
+        "noise_multiplier": 0.601348876953125,
+        "epsilon": 7.97395258304269,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 0.5
+      },
+      {
+        "client_id": 2,
+        "sample_rate": 0.004499753919707516,
+        "planned_steps": 3345,
+        "accounted_steps": 3345,
+        "noise_multiplier": 0.601348876953125,
+        "epsilon": 7.97395258304269,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 0.5
+      },
+      {
+        "client_id": 3,
+        "sample_rate": 0.004499753919707516,
+        "planned_steps": 3345,
+        "accounted_steps": 3345,
+        "noise_multiplier": 0.601348876953125,
+        "epsilon": 7.97395258304269,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 0.5
+      },
+      {
+        "client_id": 4,
+        "sample_rate": 0.004499753919707516,
+        "planned_steps": 3345,
+        "accounted_steps": 3345,
+        "noise_multiplier": 0.601348876953125,
+        "epsilon": 7.97395258304269,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 0.5
+      }
+    ],
+    "mechanism": "Opacus DP-SGD with per-record clipping and Gaussian noise",
+    "privacy_randomness": "Entropy-seeded PyTorch generators; not cryptographically secure; seeds are not saved.",
+    "secure_aggregation": false,
+    "note": "Single-machine FedAvg simulation. Accounting covers DP-SGD on fixed preprocessed inputs only; preprocessing and artifact release are not included. Secure aggregation is not implemented.",
+    "record_level_dp_sgd_on_fixed_preprocessed_inputs": false,
+    "record_level_accounting_under_ideal_randomness": true,
+    "preprocessing_included_in_accounting": false,
+    "privacy_scope": "DP-SGD model training conditional on fixed preprocessed inputs and IID routing; does not cover preprocessing, scaler fitting, feature selection, data cleaning, evaluation, logs, or release of preprocessing artifacts."
+  },
+  "run": {
+    "algorithm": "DP-FedAvg",
+    "partition": "iid",
+    "dirichlet_alpha": null,
+    "clients": 5,
+    "rounds": 5,
+    "local_epochs": 3,
+    "batch_size": 1024,
+    "learning_rate": 0.0005,
+    "max_grad_norm": 0.5,
+    "architecture": "baseline",
+    "hidden_sizes": [
+      64,
+      32,
+      16
+    ],
+    "reconstruction_loss": "mse",
+    "smooth_l1_beta": 0.1,
+    "seed": 42,
+    "device": "cpu",
+    "secure_mode": false,
+    "threshold_selection": "max macro attack recall under 10% validation benign FPR cap",
+    "validation_only": true
+  },
+  "round_history": [
+    {
+      "round": 1
+    },
+    {
+      "round": 2
+    },
+    {
+      "round": 3
+    },
+    {
+      "round": 4
+    },
+    {
+      "round": 5
+    }
+  ]
+}

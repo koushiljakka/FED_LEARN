@@ -1,0 +1,138 @@
+{
+  "protocol": {
+    "threshold_candidates": "benign p95, benign p99, and F1-optimal threshold selected on Thursday validation only",
+    "test_data": "C:\\Users\\koush\\Desktop\\VIT\\FED LEARN\\data\\raw\\Friday-WorkingHours-Morning.pcap_ISCX_predictions.csv",
+    "test_labels_used_for_threshold_selection": false,
+    "validation_attack_types": [
+      "Infiltration",
+      "Web Attack - Brute Force",
+      "Web Attack - Sql Injection",
+      "Web Attack - XSS"
+    ],
+    "bot_in_validation": false,
+    "not_scored_test_rows_excluded": 122,
+    "note": "F1-optimal threshold uses validation attack labels; test metrics are held-out assessment only. The validation split has no Bot rows, so Bot-specific threshold tuning is unavailable."
+  },
+  "thresholds": {
+    "benign_p80": {
+      "threshold": 0.008682281710207462,
+      "validation": {
+        "precision": 0.0022306423027562182,
+        "recall": 0.06700321248279027,
+        "f1": 0.004317546687170085,
+        "fpr": 0.20000245003460673,
+        "alerts": 65452
+      },
+      "friday_morning_test": {
+        "precision": 0.029976542469041516,
+        "recall": 0.5618609406952966,
+        "f1": 0.056916463825159254,
+        "fpr": 0.18820883279087613,
+        "alerts": 36662
+      },
+      "friday_morning_per_attack": {
+        "Bot": {
+          "rows": 1956,
+          "detected": 1099,
+          "recall": 0.5618609406952966
+        }
+      }
+    },
+    "benign_p90": {
+      "threshold": 0.016243238002061844,
+      "validation": {
+        "precision": 0.004086985695550066,
+        "recall": 0.06149609912804038,
+        "f1": 0.007664588457358577,
+        "fpr": 0.10000122501730337,
+        "alerts": 32787
+      },
+      "friday_morning_test": {
+        "precision": 0.03162008526764567,
+        "recall": 0.27300613496932513,
+        "f1": 0.05667586499681596,
+        "fpr": 0.08654970760233918,
+        "alerts": 16888
+      },
+      "friday_morning_per_attack": {
+        "Bot": {
+          "rows": 1956,
+          "detected": 534,
+          "recall": 0.27300613496932513
+        }
+      }
+    },
+    "benign_p95": {
+      "threshold": 0.033044733107089996,
+      "validation": {
+        "precision": 0.004208343498414247,
+        "recall": 0.03166590178981184,
+        "f1": 0.007429340511440108,
+        "fpr": 0.050002143780280894,
+        "alerts": 16396
+      },
+      "friday_morning_test": {
+        "precision": 0.005875237601520649,
+        "recall": 0.017382413087934562,
+        "f1": 0.008782125791037066,
+        "fpr": 0.030446402582625494,
+        "alerts": 5787
+      },
+      "friday_morning_per_attack": {
+        "Bot": {
+          "rows": 1956,
+          "detected": 34,
+          "recall": 0.017382413087934562
+        }
+      }
+    },
+    "benign_p99": {
+      "threshold": 0.10213398933410645,
+      "validation": {
+        "precision": 0.006993006993006993,
+        "recall": 0.010555300596603947,
+        "f1": 0.008412582297000731,
+        "fpr": 0.010002266282011233,
+        "alerts": 3289
+      },
+      "friday_morning_test": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 0.0038845227699716863,
+        "alerts": 734
+      },
+      "friday_morning_per_attack": {
+        "Bot": {
+          "rows": 1956,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    "validation_f1": {
+      "threshold": 0.005326623097062111,
+      "validation": {
+        "precision": 0.018661015956096323,
+        "recall": 0.8770078017439192,
+        "f1": 0.036544437538844,
+        "fpr": 0.3077702847552722,
+        "alerts": 102406
+      },
+      "friday_morning_test": {
+        "precision": 0.022449273276730464,
+        "recall": 0.6380368098159509,
+        "f1": 0.043372489052616946,
+        "fpr": 0.28760286840782195,
+        "alerts": 55592
+      },
+      "friday_morning_per_attack": {
+        "Bot": {
+          "rows": 1956,
+          "detected": 1248,
+          "recall": 0.6380368098159509
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+build/
+tests/
+tools/
+.github/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+*.csv
+*.parquet
+.venv/
+*-env/

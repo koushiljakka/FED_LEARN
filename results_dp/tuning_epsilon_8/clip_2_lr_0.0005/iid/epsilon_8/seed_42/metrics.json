@@ -1,0 +1,126 @@
+{
+  "validation_tuning": {
+    "threshold": 0.08603193517774341,
+    "fpr": 0.09989453701750685,
+    "attack_recall": 0.9061334475435873,
+    "macro_attack_recall": 0.612267304711383,
+    "per_attack_recall": {
+      "Bot": 0.3626062322946176,
+      "DDoS": 0.9931881386120052,
+      "DoS GoldenEye": 0.60431654676259,
+      "DoS Hulk": 0.8938695632034832,
+      "DoS Slowhttptest": 0.9980872226472839,
+      "DoS slowloris": 0.9695393759286776,
+      "FTP-Patator": 0.6860033726812816,
+      "Heartbleed": 1.0,
+      "Infiltration": 0.9444444444444444,
+      "PortScan": 0.9405405405405406,
+      "SSH-Patator": 0.012430080795525171,
+      "Web Attack - Brute Force": 0.04217687074829932,
+      "Web Attack - Sql Injection": 0.1,
+      "Web Attack - XSS": 0.024539877300613498
+    }
+  },
+  "privacy": {
+    "unit": "individual training flow record",
+    "target_epsilon": 8.0,
+    "delta": 8.788574150518394e-07,
+    "epsilon_spent_max_client": 7.994915670695367,
+    "end_to_end_record_level_guarantee": false,
+    "clients": [
+      {
+        "client_id": 0,
+        "sample_rate": 0.002249867073283268,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 2.0
+      },
+      {
+        "client_id": 1,
+        "sample_rate": 0.002249876959853758,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 2.0
+      },
+      {
+        "client_id": 2,
+        "sample_rate": 0.002249876959853758,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 2.0
+      },
+      {
+        "client_id": 3,
+        "sample_rate": 0.002249876959853758,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 2.0
+      },
+      {
+        "client_id": 4,
+        "sample_rate": 0.002249876959853758,
+        "planned_steps": 6675,
+        "accounted_steps": 6660,
+        "noise_multiplier": 0.5517578125,
+        "epsilon": 7.994915670695367,
+        "delta": 8.788574150518394e-07,
+        "max_grad_norm": 2.0
+      }
+    ],
+    "mechanism": "Opacus DP-SGD with per-record clipping and Gaussian noise",
+    "privacy_randomness": "Entropy-seeded PyTorch generators; not cryptographically secure; seeds are not saved.",
+    "secure_aggregation": false,
+    "note": "Single-machine FedAvg simulation. Accounting covers DP-SGD on fixed preprocessed inputs only; preprocessing and artifact release are not included. Secure aggregation is not implemented.",
+    "end_to_end_record_level_accounting_under_ideal_randomness": false,
+    "cryptographic_rng_enabled": false,
+    "privacy_security_status": "Exploratory accounting only; Opacus secure_mode is disabled.",
+    "record_level_dp_sgd_on_fixed_preprocessed_inputs": false,
+    "record_level_accounting_under_ideal_randomness": true,
+    "preprocessing_included_in_accounting": false,
+    "privacy_scope": "DP-SGD model training conditional on fixed preprocessed inputs and IID routing; does not cover preprocessing, scaler fitting, feature selection, data cleaning, evaluation, logs, or release of preprocessing artifacts."
+  },
+  "run": {
+    "algorithm": "DP-FedAvg",
+    "partition": "iid",
+    "dirichlet_alpha": null,
+    "clients": 5,
+    "rounds": 5,
+    "local_epochs": 3,
+    "batch_size": 512,
+    "learning_rate": 0.0005,
+    "max_grad_norm": 2.0,
+    "seed": 42,
+    "device": "cpu",
+    "threshold_selection": "max macro attack recall under 10% validation benign FPR cap",
+    "validation_only": true
+  },
+  "round_history": [
+    {
+      "round": 1
+    },
+    {
+      "round": 2
+    },
+    {
+      "round": 3
+    },
+    {
+      "round": 4
+    },
+    {
+      "round": 5
+    }
+  ]
+}

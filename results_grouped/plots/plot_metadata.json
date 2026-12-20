@@ -1,0 +1,12 @@
+{
+  "source_results": "C:\\Users\\koush\\Desktop\\VIT\\FED LEARN\\results_grouped",
+  "threshold": "benign validation p95",
+  "test_split_used_for_final_metrics": true,
+  "figures": [
+    "detection_metrics.png",
+    "training_communication.png",
+    "per_attack_recall.png"
+  ],
+  "training_time_scope": "sum of federated training rounds and centralized model-fit time; excludes evaluation",
+  "communication_scope": "float32 model weights uploaded and downloaded; excludes transport overhead"
+}

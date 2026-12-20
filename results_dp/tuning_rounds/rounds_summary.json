@@ -1,0 +1,75 @@
+{
+  "protocol": {
+    "seed": 42,
+    "epsilon": 8,
+    "validation_fpr_cap": 0.1,
+    "held_out_test_loaded_or_used": false,
+    "local_epochs": 3,
+    "batch_size": 512,
+    "learning_rate": 0.0005,
+    "max_grad_norm": 0.5
+  },
+  "runs": [
+    {
+      "rounds": 3,
+      "local_epochs": 3,
+      "batch_size": 512,
+      "learning_rate": 0.0005,
+      "max_grad_norm": 0.5,
+      "epsilon_target": 8,
+      "epsilon_spent_max_client": 7.991764341379974,
+      "validation_macro_attack_recall": 0.6012609660824216,
+      "validation_attack_recall": 0.860663490193979,
+      "validation_fpr": 0.09984180552626028,
+      "threshold": 0.10565398711711169,
+      "source": "validation-only DP training",
+      "checkpoint": "C:\\Users\\koush\\Desktop\\VIT\\FED LEARN\\results_dp\\tuning_rounds\\rounds_3\\iid\\epsilon_8\\seed_42\\model.pt"
+    },
+    {
+      "rounds": 5,
+      "local_epochs": 3,
+      "batch_size": 512,
+      "learning_rate": 0.0005,
+      "max_grad_norm": 0.5,
+      "epsilon_target": 8,
+      "epsilon_spent_max_client": 7.994915670695367,
+      "validation_macro_attack_recall": 0.6181962104878246,
+      "validation_attack_recall": 0.9035458714777737,
+      "validation_fpr": 0.09959660409196372,
+      "threshold": 0.0720011236518621,
+      "source": "reused completed validation-only 5-round finalist",
+      "checkpoint": "C:\\Users\\koush\\Desktop\\VIT\\FED LEARN\\results_dp\\tuning_epsilon_8\\clip_0.5_lr_0.0005\\iid\\epsilon_8\\seed_42\\model.pt"
+    },
+    {
+      "rounds": 8,
+      "local_epochs": 3,
+      "batch_size": 512,
+      "learning_rate": 0.0005,
+      "max_grad_norm": 0.5,
+      "epsilon_target": 8,
+      "epsilon_spent_max_client": 7.996758776298623,
+      "validation_macro_attack_recall": 0.6149807321969201,
+      "validation_attack_recall": 0.8783898733574841,
+      "validation_fpr": 0.09992353933769248,
+      "threshold": 0.05038579326123009,
+      "source": "validation-only DP training",
+      "checkpoint": "C:\\Users\\koush\\Desktop\\VIT\\FED LEARN\\results_dp\\tuning_rounds\\rounds_8\\iid\\epsilon_8\\seed_42\\model.pt"
+    }
+  ],
+  "best_validation_config": {
+    "rounds": 5,
+    "local_epochs": 3,
+    "batch_size": 512,
+    "learning_rate": 0.0005,
+    "max_grad_norm": 0.5,
+    "epsilon_target": 8,
+    "epsilon_spent_max_client": 7.994915670695367,
+    "validation_macro_attack_recall": 0.6181962104878246,
+    "validation_attack_recall": 0.9035458714777737,
+    "validation_fpr": 0.09959660409196372,
+    "threshold": 0.0720011236518621,
+    "source": "reused completed validation-only 5-round finalist",
+    "checkpoint": "C:\\Users\\koush\\Desktop\\VIT\\FED LEARN\\results_dp\\tuning_epsilon_8\\clip_0.5_lr_0.0005\\iid\\epsilon_8\\seed_42\\model.pt"
+  },
+  "status": "single-seed validation screen; repeat a finalist across seeds before any test evaluation"
+}
