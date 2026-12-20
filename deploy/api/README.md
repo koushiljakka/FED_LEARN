@@ -127,8 +127,9 @@ That is the signal to recalibrate.
 
 The deployed image is **torch-free**. `tools/fit_artifacts.py` exports both networks to
 `.npz`, and `app/npnet.py` runs them with numpy (`tests/test_core.py` checks they match torch).
-This makes the image much smaller. Peak memory while scoring the full 191k-row Friday CSV is
-about 350 MB, because CSV uploads are processed in 20k-row chunks.
+This makes the image much smaller. Uploads are read straight from the spooled
+upload file in 5k-row chunks, so peak memory for the full 191k-row Friday CSV is about 210 MB
+(`/drift` samples at most 20k rows and peaks at about 270 MB). This fits the 512 MB free plan.
 
 Docker (any machine):
 

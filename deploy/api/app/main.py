@@ -29,8 +29,8 @@ from .service import Detector
 log = logging.getLogger("flnids")
 MAX_JSON_RECORDS = 10_000
 MAX_UPLOAD_BYTES = int(float(os.environ.get("FLNIDS_MAX_UPLOAD_MB", "200")) * 1024 * 1024)
-CSV_CHUNK_ROWS = int(os.environ.get("FLNIDS_CSV_CHUNK_ROWS", "20000"))
-DRIFT_MAX_ROWS = 50_000
+CSV_CHUNK_ROWS = int(os.environ.get("FLNIDS_CSV_CHUNK_ROWS", "5000"))
+DRIFT_MAX_ROWS = 20_000
 
 state: dict[str, Any] = {"detector": None, "error": None,
                          "stats": {"requests": 0, "rows": 0, "suspicious": 0, "not_scored": 0}}
@@ -71,18 +71,22 @@ def _track(summary: dict) -> None:
     s["not_scored"] += summary["not_scored"]
 
 
-async def _read_upload(file: UploadFile) -> bytes:
-    raw = await file.read()
-    if len(raw) > MAX_UPLOAD_BYTES:
+def _upload_handle(file: UploadFile):
+    """The uploaded file as Starlette spooled it (on disk past 1 MB): never read whole into RAM."""
+    f = file.file
+    f.seek(0, 2)
+    size = f.tell()
+    f.seek(0)
+    if size > MAX_UPLOAD_BYTES:
         raise HTTPException(413, f"File too large (limit {MAX_UPLOAD_BYTES // 2**20} MB); "
                                  "split it into batches")
-    return raw
+    return f
 
 
-def _csv_chunks(raw: bytes):
+def _csv_chunks(f):
     """Read the CSV in fixed-size row chunks so memory stays flat for large files."""
     try:
-        yield from pd.read_csv(io.BytesIO(raw), low_memory=False, chunksize=CSV_CHUNK_ROWS)
+        yield from pd.read_csv(f, low_memory=False, chunksize=CSV_CHUNK_ROWS)
     except HTTPException:
         raise
     except Exception as exc:
@@ -134,11 +138,11 @@ def score(req: ScoreRequest):
 @app.post("/score/csv", dependencies=[Depends(require_key)])
 async def score_csv(file: UploadFile = File(...)):
     det = _detector()
-    raw = await _read_upload(file)
+    src = _upload_handle(file)
     total = {"rows": 0, "scored": 0, "not_scored": 0, "suspicious": 0}
     spool = tempfile.SpooledTemporaryFile(max_size=8 * 2**20, mode="w+", newline="")
     first = True
-    for chunk in _csv_chunks(raw):
+    for chunk in _csv_chunks(src):
         try:
             out, summary = det.score_frame(chunk)
         except ValueError as exc:
@@ -147,7 +151,6 @@ async def score_csv(file: UploadFile = File(...)):
         first = False
         for k in total:
             total[k] += summary[k]
-    del raw
     total["flag_rate"] = round(total["suspicious"] / total["scored"], 5) if total["scored"] else 0.0
     _track(total)
     spool.seek(0)
@@ -168,11 +171,13 @@ async def score_csv(file: UploadFile = File(...)):
 
 @app.post("/drift", dependencies=[Depends(require_key)])
 async def drift_check(file: UploadFile = File(...)):
-    """Drift on up to 50k rows (an even sample across the file)."""
+    """Drift on up to 20k rows (an even sample across the file)."""
     det = _detector()
-    raw = await _read_upload(file)
-    frac = min(1.0, DRIFT_MAX_ROWS / max(raw.count(b"\n") - 1, 1))
-    parts = [chunk.sample(frac=frac, random_state=0) if frac < 1 else chunk for chunk in _csv_chunks(raw)]
+    src = _upload_handle(file)
+    n_lines = sum(block.count(b"\n") for block in iter(lambda: src.read(1 << 20), b""))
+    src.seek(0)
+    frac = min(1.0, DRIFT_MAX_ROWS / max(n_lines - 1, 1))
+    parts = [chunk.sample(frac=frac, random_state=0) if frac < 1 else chunk for chunk in _csv_chunks(src)]
     df = pd.concat(parts, ignore_index=True)
     try:
         return det.drift_frame(df)
