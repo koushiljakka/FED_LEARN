@@ -4,6 +4,7 @@
     GET  /model-info    model card summary (scorer, threshold, metrics)
     POST /score         JSON {"records": [{feature: value, ...}, ...]}
     POST /score/csv     multipart CSV upload, returns scored CSV
+    POST /score/summary multipart CSV upload, returns a JSON summary (counts, per-label table, top rows)
     POST /drift         multipart CSV upload, returns drift + alert-rate report
     GET  /stats         running totals since start-up
 """
@@ -167,6 +168,81 @@ async def score_csv(file: UploadFile = File(...)):
                "X-Rows": str(total["rows"]), "X-Suspicious": str(total["suspicious"]),
                "X-Not-Scored": str(total["not_scored"])}
     return StreamingResponse(stream(), media_type="text/csv", headers=headers)
+
+
+@app.post("/score/summary", dependencies=[Depends(require_key)])
+async def score_summary(file: UploadFile = File(...), top: int = 10):
+    """Score a CSV and return the results as JSON (no file to download).
+
+    If the CSV has a `Label` column (as the CIC-IDS2017 files do) it is used only to
+    report how each label was handled; it never affects the predictions."""
+    det = _detector()
+    src = _upload_handle(file)
+    t0 = time.perf_counter()
+    total = {"rows": 0, "scored": 0, "not_scored": 0, "suspicious": 0}
+    by_label: dict[str, dict[str, int]] = {}
+    detected_by: dict[str, int] = {}
+    tops: list[pd.DataFrame] = []
+    offset = 0
+    for chunk in _csv_chunks(src):
+        try:
+            out, summary = det.score_frame(chunk)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        for k in total:
+            total[k] += summary[k]
+        chunk = chunk.rename(columns=lambda c: str(c).strip())
+        labels = (chunk["Label"].astype(str).str.strip().to_numpy() if "Label" in chunk
+                  else None)
+        if labels is not None:
+            for lab in pd.unique(labels):
+                m = labels == lab
+                row = by_label.setdefault(lab, {"rows": 0, "suspicious": 0, "not_scored": 0})
+                row["rows"] += int(m.sum())
+                row["suspicious"] += int((out["prediction"].to_numpy()[m] == "suspicious").sum())
+                row["not_scored"] += int((out["prediction"].to_numpy()[m] == "not_scored").sum())
+        if "detected_by" in out:
+            for k, v in out.loc[out["prediction"] == "suspicious", "detected_by"].value_counts().items():
+                detected_by[k] = detected_by.get(k, 0) + int(v)
+        flagged = out[out["prediction"] == "suspicious"].copy()
+        if len(flagged):
+            flagged.insert(0, "row", flagged.index + offset + 1)
+            if labels is not None:
+                flagged.insert(1, "label", labels[flagged.index.to_numpy()])
+            sort_col = "attack_probability" if "attack_probability" in flagged else "anomaly_score"
+            tops.append(flagged.nlargest(top, sort_col))
+        offset += len(chunk)
+    total["flag_rate"] = round(total["suspicious"] / total["scored"], 5) if total["scored"] else 0.0
+    _track(total)
+
+    result: dict[str, Any] = {"file": file.filename, **total, "mode": det.info()["mode"],
+                              "threshold": det.threshold, "design_fpr": det.design_fpr}
+    if detected_by:
+        result["detected_by"] = detected_by
+    if by_label:
+        result["by_label"] = {
+            lab: {**v, "flagged_rate": round(v["suspicious"] / max(v["rows"] - v["not_scored"], 1), 4)}
+            for lab, v in sorted(by_label.items(), key=lambda kv: -kv[1]["rows"])}
+        benign = {k: v for k, v in by_label.items() if k.upper() == "BENIGN"}
+        attack = {k: v for k, v in by_label.items() if k.upper() != "BENIGN"}
+        fp = sum(v["suspicious"] for v in benign.values())
+        n_ben = sum(v["rows"] - v["not_scored"] for v in benign.values())
+        tp = sum(v["suspicious"] for v in attack.values())
+        n_att = sum(v["rows"] - v["not_scored"] for v in attack.values())
+        prec = tp / (tp + fp) if tp + fp else 0.0
+        rec = tp / n_att if n_att else None
+        result["vs_labels"] = {
+            "benign_false_alarm_rate": round(fp / n_ben, 4) if n_ben else None,
+            "attack_recall": round(rec, 4) if rec is not None else None,
+            "precision": round(prec, 4) if tp + fp else None,
+            "f1": round(2 * prec * rec / (prec + rec), 4) if rec and prec else None,
+            "note": "Label column used for reporting only"}
+    if tops:
+        t = pd.concat(tops)
+        t = t.nlargest(top, "attack_probability" if "attack_probability" in t else "anomaly_score")
+        result["top_suspicious"] = t.round(5).astype(object).where(t.notna(), None).to_dict(orient="records")
+    result["seconds"] = round(time.perf_counter() - t0, 2)
+    return result
 
 
 @app.post("/drift", dependencies=[Depends(require_key)])

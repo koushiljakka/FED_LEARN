@@ -116,3 +116,16 @@ def test_autoencoder_only_bundle_still_works(demo_bundle):
     assert summary["mode"] == "autoencoder"
     assert "attack_probability" not in out and "detected_by" not in out
     assert out["prediction"].isin(["suspicious", "likely_benign"]).all()
+
+
+def test_score_summary(client, demo_bundle):
+    csv = pd.read_csv(demo_bundle["sample_csv"]).to_csv(index=False)
+    r = client.post("/score/summary", files={"file": ("f.csv", csv, "text/csv")})
+    assert r.status_code == 200
+    s = r.json()
+    assert s["rows"] == 400 and s["scored"] == 400
+    assert set(s["by_label"]) == {"BENIGN", "DDoS"}
+    assert s["vs_labels"]["attack_recall"] > 0.5
+    assert s["by_label"]["DDoS"]["flagged_rate"] > s["by_label"]["BENIGN"]["flagged_rate"]
+    assert 0 < len(s["top_suspicious"]) <= 10
+    assert sum(s["detected_by"].values()) == s["suspicious"]

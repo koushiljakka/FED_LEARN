@@ -86,6 +86,7 @@ Other options: `-Scorer mse` uses the V1 scorer, and `-TargetFpr 0.05` sets the 
 | GET | `/health` | Liveness and whether the model loaded |
 | GET | `/model-info` | Model card: scorer, threshold, operating point, validation metrics |
 | POST | `/score` | JSON `{"records": [{feature: value, ...}]}`, up to 10k rows |
+| POST | `/score/summary` | Upload a CSV and get the results as JSON in the page: counts, per-label table (if the CSV has `Label`), detection metrics, `detected_by`, top suspicious rows |
 | POST | `/score/csv` | Upload a CSV and get it back with `anomaly_score`, `benign_percentile`, `prediction` |
 | POST | `/drift` | Upload a CSV and get a per-feature PSI drift report plus alert rate vs design FPR |
 | GET | `/stats` | Running totals since start-up |
