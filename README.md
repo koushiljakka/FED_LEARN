@@ -1,4 +1,120 @@
-# Federated Learning for Private Anomaly Detection
+# FL-NIDS: Federated, Privacy-Preserving Network Intrusion Detection
+
+A hybrid intrusion detector trained with **federated learning** on CIC-IDS2017. Raw traffic
+never leaves a client. Model updates are protected with **SecAgg+ over TLS**, and the final
+detector is served as a **live REST API**.
+
+**Live API:** https://fl-nids-api.onrender.com (docs at `/docs`; scoring needs an API key)
+
+> The free server sleeps when idle. The first request after a pause takes about a minute.
+
+---
+
+## What is in this repository
+
+```mermaid
+flowchart LR
+    subgraph Clients["5 clients (traffic stays local)"]
+        C1[Client 1] & C2[Client 2] & C3[...] & C5[Client 5]
+    end
+    Clients -- "masked updates (SecAgg+ over TLS)" --> S[Flower server / FedAvg]
+    S --> AE["Autoencoder<br/>(benign-only: catches the unusual)"]
+    S --> MLP["Classifier MLP<br/>(catches known attack families)"]
+    AE --> H{"max of benign<br/>percentiles ≥ threshold<br/>(1% FPR)"}
+    MLP --> H
+    H --> API["FastAPI service<br/>/score · /score/summary · /drift"]
+```
+
+| Part | Folder | What it does |
+|---|---|---|
+| V1 course pipeline | repo root (`Preprocess.py`, `baseline.py`, `federated.py`, ...) | Leakage-free splits, centralized vs simulated FedAvg autoencoders, IID and non-IID clients, DP-SGD extension |
+| V2 real federated training | `v2/` | Flower 1.47: 1 SuperLink + 5 SuperNodes as separate processes, TLS, **SecAgg+** secure aggregation |
+| Hybrid detector | `hybrid/`, `results_hybrid/` | Autoencoder + FedAvg/FedProx classifier; IID, attack-skew and cross-day studies |
+| Deployment | `deploy/api/`, `render.yaml` | Torch-free FastAPI service, Docker, 21 tests, CI, drift monitoring, Render Blueprint |
+| Demo UI | `deploy/streamlit_demo/` | Local Streamlit CSV demo (V1) |
+
+## Results
+
+All thresholds are chosen on validation data only. Each test split is scored once.
+
+**1. Federated vs centralized autoencoder (V1, grouped split, p95 threshold ≈ 5% FPR)**
+
+| Model | PR-AUC | F1 |
+|---|---|---|
+| Centralized AE | 0.9700 | 0.9138 |
+| FedAvg, IID clients | 0.9527 | 0.8645 |
+| FedAvg, feature-skew clients | 0.9360 | 0.8542 |
+| Isolation Forest | 0.6617 | 0.2317 |
+
+**2. Real federated training with secure aggregation (V2)**
+Flower, 5 SuperNodes over TLS with SecAgg+, 5 rounds × 3 local epochs, 0 failures.
+Test PR-AUC **0.9521** and p95 F1 **0.8682**, the same as plain FedAvg (0.9527 / 0.8645).
+**Encrypting the updates cost no accuracy.**
+
+**3. Hybrid detector (grouped test, 1% FPR)**
+
+| | Autoencoder only | **Hybrid** |
+|---|---|---|
+| PR-AUC | 0.962 | **0.999** |
+| F1 | 0.871 | **0.985** |
+| Recall | 0.789 | **0.993** |
+| Macro attack recall | 0.395 | **0.862** |
+| Bot / FTP-Patator / SSH-Patator | 0 / 0 / 0 | **0.77 / 0.99 / 0.93** |
+
+**4. Non-IID: each attack family exists on only one client** (3 seeds, mean ± sd)
+
+| | F1 | Macro attack recall |
+|---|---|---|
+| FedAvg | 0.980 ± 0.001 | 0.815 ± 0.025 |
+| FedProx (μ = 0.01) | 0.979 ± 0.003 | 0.836 ± 0.031 |
+| Any single client alone | – | 0.44 – 0.62 |
+
+**5. Unseen day (train Mon–Wed, threshold on Thursday, test Friday)**
+
+| | PR-AUC | F1 | False alarms |
+|---|---|---|---|
+| V1 autoencoder | 0.661 | 0.782 | 11.8% |
+| **Hybrid** | **0.889** | **0.815** | **6.4%** |
+
+The classifier transfers from DoS to DDoS (82% caught). It does not catch never-seen Bot or PortScan,
+and the autoencoder still covers part of that gap.
+
+## Honest limitations
+
+- CIC-IDS2017 is one lab capture, and the clients are partitions of it, not separate organisations.
+- The supervised classifier needs labelled attacks. It learns from half of the validation split,
+  because the original training split is benign-only by design.
+- False alarms rise under day-to-day shift (6.4% on Friday). `/drift` detects this, and the threshold should be recalibrated.
+- The optional DP-SGD extension did not reach its utility target (best 0.5805 vs 0.6255 macro recall)
+  and is reported as a negative result. SecAgg+ protects updates in transit; it is not differential privacy.
+
+## Quick start
+
+**Use the live API:** open https://fl-nids-api.onrender.com/docs and choose **POST /score/summary**.
+Click **Try it out**, enter your `x-api-key`, upload a CSV (or a `.zip` with one CSV) with the 68 CIC-IDS2017 flow features,
+then click **Execute**.
+
+**Run it locally (Windows):**
+```powershell
+cd deploy\api
+powershell -ExecutionPolicy Bypass -File .\setup_and_run.ps1   # http://127.0.0.1:8080/docs
+```
+
+**Reproduce the experiments:**
+```powershell
+powershell -ExecutionPolicy Bypass -File run_project.ps1                          # V1
+cd v2; $env:PYTHONUTF8 = "1"; .\run_network_fl.ps1 -Rounds 5 -LocalEpochs 3        # V2 SecAgg+
+python hybrid\hybrid_fl.py --final                                                  # hybrid, IID
+python hybrid\cross_day.py --final                                                  # cross-day
+```
+
+The dataset itself is not in the repo. Put the eight CIC-IDS2017 `*.pcap_ISCX.csv` files in `data/raw/`.
+
+---
+
+# V1 course pipeline (original documentation)
+
+_Original title: Federated Learning for Private Anomaly Detection_
 
 This project trains benign-only autoencoders on CIC-IDS2017 traffic, then
 compares a centralized model with FedAvg across simulated clients. The final
