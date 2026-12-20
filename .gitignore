@@ -39,3 +39,6 @@ __pycache__/
 .pytest_cache/
 .vscode/
 *.egg-info/
+
+# regenerable hybrid calibration arrays
+results_hybrid/**/*.npy

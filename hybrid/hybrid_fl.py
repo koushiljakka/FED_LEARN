@@ -23,7 +23,8 @@ Client partitions:
 Usage (fl-env):
   python hybrid\\hybrid_fl.py                       # IID, 10 rounds x 2 epochs
   python hybrid\\hybrid_fl.py --partition attack-skew --rounds 30 --local-epochs 1 --lr 3e-3 --local-only
-  add --final to score the test split once
+  python hybrid\\hybrid_fl.py --partition attack-skew --rounds 30 --local-epochs 3 --lr 3e-3 --mu 0.01 --seed 42 --tag fedprox_s42
+  add --final to score the test split once; hybrid\\summarize.py aggregates seeds
 """
 from __future__ import annotations
 
@@ -122,8 +123,11 @@ def partition(y, k, n_clients, mode, rng):
 
 
 # ---------------------------------------------------------------- training
-def local_train(model, X, y, epochs, lr, bs, seed):
+def local_train(model, X, y, epochs, lr, bs, seed, mu=0.0):
+    """Local epochs of weighted BCE. mu > 0 adds the FedProx term
+    (mu/2)*||w - w_global||^2, which stops a client drifting towards only its own attacks."""
     g = torch.Generator().manual_seed(seed)
+    anchor = [p.detach().clone() for p in model.parameters()] if mu > 0 else None
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     pos = max(float(y.mean()), 1e-6)
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor((1 - pos) / pos).clamp(max=20.0))
@@ -134,13 +138,15 @@ def local_train(model, X, y, epochs, lr, bs, seed):
         for i in range(0, len(Xt), bs):
             b = perm[i:i + bs]
             loss = loss_fn(model(Xt[b]).squeeze(1), yt[b])
+            if anchor is not None:
+                loss = loss + 0.5 * mu * sum(((p - a) ** 2).sum() for p, a in zip(model.parameters(), anchor))
             opt.zero_grad()
             loss.backward()
             opt.step()
     return model
 
 
-def fedavg(X, y, parts, rounds, epochs, lr, bs, seed):
+def fedavg(X, y, parts, rounds, epochs, lr, bs, seed, mu=0.0):
     torch.manual_seed(seed)
     glob = make_clf(X.shape[1])
     sizes = np.array([len(p) for p in parts], float)
@@ -151,7 +157,7 @@ def fedavg(X, y, parts, rounds, epochs, lr, bs, seed):
         for c, p in enumerate(parts):
             local = make_clf(X.shape[1])
             local.load_state_dict(glob.state_dict())
-            local_train(local, X[p], y[p], epochs, lr, bs, seed + 100 * r + c)
+            local_train(local, X[p], y[p], epochs, lr, bs, seed + 100 * r + c, mu)
             states.append(local.state_dict())
         w = sizes / sizes.sum()
         glob.load_state_dict({k: sum(wi * s[k] for wi, s in zip(w, states)) for k in states[0]})
@@ -195,12 +201,14 @@ def main(argv=None):
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--batch", type=int, default=1024)
     ap.add_argument("--target-fpr", type=float, default=0.01)
+    ap.add_argument("--mu", type=float, default=0.0, help="FedProx proximal weight (0 = plain FedAvg)")
+    ap.add_argument("--tag", default="", help="suffix for the results folder, e.g. fedprox")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--local-only", action="store_true", help="also train each client alone (FL benefit baseline)")
     ap.add_argument("--final", action="store_true", help="score the held-out test split once")
     a = ap.parse_args(argv)
     rng = np.random.default_rng(a.seed)
-    out = OUT / a.partition
+    out = OUT / (a.partition + (f"_{a.tag}" if a.tag else ""))
     out.mkdir(parents=True, exist_ok=True)
 
     print("loading data + autoencoder")
@@ -219,8 +227,9 @@ def main(argv=None):
     if owner:
         print("attack family -> client:", owner)
 
-    print(f"FedAvg MLP: {a.rounds} rounds x {a.local_epochs} local epochs")
-    clf, history = fedavg(Xf, yf, parts, a.rounds, a.local_epochs, a.lr, a.batch, a.seed)
+    algo = f"FedProx(mu={a.mu})" if a.mu > 0 else "FedAvg"
+    print(f"{algo} MLP: {a.rounds} rounds x {a.local_epochs} local epochs")
+    clf, history = fedavg(Xf, yf, parts, a.rounds, a.local_epochs, a.lr, a.batch, a.seed, a.mu)
     torch.save(clf.state_dict(), out / "clf_fedavg.pt")
 
     ae_s, clf_s = ae_score(Xs), clf_scores(clf, Xs)
