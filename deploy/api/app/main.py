@@ -162,8 +162,12 @@ def score(req: ScoreRequest):
     return {"summary": summary, "results": results}
 
 
+# The CSV endpoints are plain `def` on purpose: FastAPI runs them in a worker thread, so
+# the event loop stays free and /health keeps answering while a big file is scored.
+# (As `async def` they blocked the loop; Render's 5 s health check then timed out and
+# restarted the instance mid-request -> 502.)
 @app.post("/score/csv", dependencies=[Depends(require_key)])
-async def score_csv(file: UploadFile = File(...)):
+def score_csv(file: UploadFile = File(...)):
     det = _detector()
     src = _upload_handle(file)
     total = {"rows": 0, "scored": 0, "not_scored": 0, "suspicious": 0}
@@ -197,7 +201,7 @@ async def score_csv(file: UploadFile = File(...)):
 
 
 @app.post("/score/summary", dependencies=[Depends(require_key)])
-async def score_summary(file: UploadFile = File(...), top: int = 10):
+def score_summary(file: UploadFile = File(...), top: int = 10):
     """Score a CSV and return the results as JSON (no file to download).
 
     If the CSV has a `Label` column (as the CIC-IDS2017 files do) it is used only to
@@ -272,7 +276,7 @@ async def score_summary(file: UploadFile = File(...), top: int = 10):
 
 
 @app.post("/drift", dependencies=[Depends(require_key)])
-async def drift_check(file: UploadFile = File(...)):
+def drift_check(file: UploadFile = File(...)):
     """Drift on up to 20k rows (an even sample across the file)."""
     det = _detector()
     n_lines = _count_lines(file)
