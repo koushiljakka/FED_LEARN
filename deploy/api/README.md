@@ -125,28 +125,38 @@ That is the signal to recalibrate.
 
 ## Deploying it
 
+The deployed image is **torch-free**. `tools/fit_artifacts.py` exports both networks to
+`.npz`, and `app/npnet.py` runs them with numpy (`tests/test_core.py` checks they match torch).
+This makes the image much smaller. Peak memory while scoring the full 191k-row Friday CSV is
+about 350 MB, because CSV uploads are processed in 20k-row chunks.
+
 Docker (any machine):
 
 ```bash
 docker build -t fl-nids-api .
 docker run -p 8000:8000 -e FLNIDS_API_KEY=change-me fl-nids-api
-# or: docker compose up --build
 ```
 
-Hosted options, all of which run the same image:
+**Render.** `render.yaml` at the repo root is a Render Blueprint. It builds `deploy/api/Dockerfile`
+on the free plan and checks `/health`. It generates a random `FLNIDS_API_KEY`, which you can see in the
+Render dashboard under Environment. It caps uploads at 60 MB and redeploys only when `deploy/api/**` changes.
+In Render, choose New → Blueprint → pick the `FED_LEARN` repo → Apply.
 
-- **Render or Railway**: connect the GitHub repo and pick Docker. The service listens on port 8000.
-- **Hugging Face Spaces (Docker SDK)**: add `app_port: 8000` to the Space's README front-matter.
-- **Azure Container Apps / AWS App Runner**: push the image to a registry and deploy it.
+Free-plan notes: the service sleeps when idle, and the first request after that is slow.
 
-Commit `artifacts\` (about 0.5 MB) so the image is self-contained. Never commit data or parquet files.
+Environment variables:
 
-CI (`.github/workflows/ci.yml`) runs the tests on every push, then builds the image and smoke-tests `/health`.
+- `FLNIDS_API_KEY`: if set, the scoring endpoints need an `X-API-Key` header.
+- `FLNIDS_MAX_UPLOAD_MB`: upload limit (default 200).
+- `FLNIDS_ARTIFACTS`: which bundle folder to serve.
+- `PORT` and `WEB_CONCURRENCY`: server settings.
+
+CI (`.github/workflows/api-ci.yml` at the repo root) runs the tests, then builds the image and smoke-tests `/health`.
 
 ## Layout
 
 ```
-app/      main.py (API) · service.py (bundle loader) · model.py · preprocess.py · scoring.py · drift.py
+app/      main.py (API) · service.py (bundle loader) · npnet.py (numpy inference) · model.py (torch, tools only) · preprocess.py · scoring.py · drift.py
 tools/    fit_artifacts.py (freeze a model; --classifier for hybrid) · evaluate_bundle.py (one-time test report) · make_demo_artifacts.py (synthetic, tests)
 tests/    test_core.py · test_api.py · test_parity.py (vs V1 predict.py)
 ```

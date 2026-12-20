@@ -1,0 +1,12 @@
+# Runtime-only dependencies for the deployed API (Docker / Render).
+# No torch: models are served from the .npz exports (app/npnet.py).
+# numpy / pandas / scikit-learn / joblib are pinned to fl-env's versions so
+# preproc.joblib unpickles exactly as it was saved.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+python-multipart>=0.0.9
+numpy==2.5.3
+pandas==3.0.6
+scikit-learn==1.9.1
+joblib==1.6.0

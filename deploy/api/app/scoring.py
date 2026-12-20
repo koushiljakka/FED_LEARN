@@ -24,11 +24,17 @@ Calibration
 from __future__ import annotations
 
 import numpy as np
-import torch
 
 
 def residuals(model, X: np.ndarray, batch_size: int = 8192) -> np.ndarray:
     out = np.empty_like(X, dtype=np.float32)
+    if hasattr(model, "forward_np"):  # numpy backend (deployment)
+        for i in range(0, len(X), batch_size):
+            xb = np.asarray(X[i:i + batch_size], np.float32)
+            out[i:i + batch_size] = model.forward_np(xb) - xb
+        return out
+    import torch
+
     with torch.no_grad():
         for i in range(0, len(X), batch_size):
             xb = torch.tensor(X[i:i + batch_size])  # copy: parquet arrays can be read-only
@@ -38,6 +44,12 @@ def residuals(model, X: np.ndarray, batch_size: int = 8192) -> np.ndarray:
 
 def classifier_probs(model, X: np.ndarray, batch_size: int = 65536) -> np.ndarray:
     out = np.empty(len(X), dtype=np.float64)
+    if hasattr(model, "forward_np"):
+        for i in range(0, len(X), batch_size):
+            out[i:i + batch_size] = model.forward_np(X[i:i + batch_size]).reshape(-1)
+        return out
+    import torch
+
     with torch.no_grad():
         for i in range(0, len(X), batch_size):
             out[i:i + batch_size] = model(torch.tensor(X[i:i + batch_size])).numpy()

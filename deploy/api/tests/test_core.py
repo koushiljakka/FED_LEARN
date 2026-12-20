@@ -48,3 +48,26 @@ def test_psi_detects_shift():
     shifted = drift.psi(ref, rng.normal(loc=[0, 1.5], size=(5_000, 2)), feats)
     assert max(same.values()) < 0.1
     assert shifted["b"] > 0.25 and shifted["a"] < 0.1
+
+
+def test_numpy_backend_matches_torch():
+    from app.model import Classifier
+    from app.npnet import NumpyNet, from_torch
+
+    torch.manual_seed(1)
+    x = torch.randn(16, 68)
+    for m in (Autoencoder([68, 64, 32, 16, 32, 64, 68]), Classifier([68, 64, 32, 1])):
+        np_net = from_torch(m)
+        with torch.no_grad():
+            ref = m(x).numpy()
+        assert np.allclose(np_net.forward_np(x.numpy()).reshape(ref.shape), ref, atol=1e-5)
+
+
+def test_numpy_net_roundtrip(tmp_path):
+    from app.npnet import NumpyNet, from_torch
+
+    net = from_torch(Autoencoder([68, 64, 32, 16, 32, 64, 68]))
+    net.save(tmp_path / "m.npz")
+    back = NumpyNet.load(tmp_path / "m.npz")
+    x = np.random.default_rng(0).normal(size=(4, 68)).astype(np.float32)
+    assert np.allclose(back.forward_np(x), net.forward_np(x)) and back.acts == net.acts

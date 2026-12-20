@@ -1,4 +1,4 @@
-# Serving dependencies. CPU-only torch is installed separately (see Dockerfile / README).
+# Tools + tests (freezing models, parquet). CPU torch is installed separately; the deployed image uses requirements-serve.txt.
 fastapi>=0.115
 uvicorn[standard]>=0.30
 pydantic>=2.7

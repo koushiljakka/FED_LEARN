@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT))
 
 from app import drift  # noqa: E402
 from app.model import load_autoencoder, load_classifier  # noqa: E402
+from app.npnet import from_torch  # noqa: E402
 from app.preprocess import Preprocessor  # noqa: E402
 from app.scoring import (Calibrator, classifier_probs, fit_residual_scale,  # noqa: E402
                          residuals, score_from_residuals)
@@ -155,7 +156,8 @@ def main(argv=None):
         s_val = np.maximum(Calibrator(cal_ref).percentile(s_val), Calibrator(clf_ref).percentile(prob))
         benign_val = s_val[~yva]
         threshold = Calibrator(benign_val).threshold_at_fpr(a.target_fpr)
-        clf_block = {"file": "classifier.pt", "calibration_file": "clf_calib.npy",
+        from_torch(clf).save(a.out / "classifier.npz")
+        clf_block = {"file": "classifier.pt", "npz": "classifier.npz", "calibration_file": "clf_calib.npy",
                      "layer_sizes": clf.sizes, "source": a.classifier.name,
                      "note": "FedAvg MLP trained on the val_fit half; calibrated on val_select benign"}
 
@@ -173,12 +175,13 @@ def main(argv=None):
     ref = drift.fit_reference(Xtr, pre.features)
     (a.out / "drift_ref.json").write_text(json.dumps(ref))
     shutil.copy2(a.model, a.out / "model.pt")
+    from_torch(model).save(a.out / "model.npz")
     shutil.copy2(a.preproc, a.out / "preproc.joblib")
 
     bundle = {
         "name": a.name, "version": a.version,
         "created": dt.datetime.now().isoformat(timespec="seconds"),
-        "model_file": "model.pt", "preproc_file": "preproc.joblib",
+        "model_file": "model.pt", "model_npz": "model.npz", "preproc_file": "preproc.joblib",
         "features": pre.features, "pre_transform": a.pre_transform, "clip": a.clip,
         "activations": acts,
         "scorer": a.scorer, "eps": a.eps,

@@ -127,5 +127,6 @@
     "source_model": "ae_fedavg_secagg.pt",
     "note": "V2 Flower 1.47 FedAvg + SecAgg+ over TLS, 5 SuperNodes (IID), 5 rounds x 3 local epochs, run 4598985858654149007 (20 Dec 2026)"
   },
-  "notes": "Scores are anomaly scores, not attack probabilities. benign_percentile is the share of benign validation traffic scoring lower. Threshold picked from benign validation rows only."
+  "notes": "Scores are anomaly scores, not attack probabilities. benign_percentile is the share of benign validation traffic scoring lower. Threshold picked from benign validation rows only.",
+  "model_npz": "model.npz"
 }

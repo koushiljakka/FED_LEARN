@@ -1,0 +1,21 @@
+# Render Blueprint: deploys the FL-NIDS scoring API (deploy/api) as a Docker web service.
+# Render dashboard -> New -> Blueprint -> select this repo -> Apply.
+services:
+  - type: web
+    name: fl-nids-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/api/Dockerfile
+    dockerContext: ./deploy/api
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - deploy/api/**
+    envVars:
+      - key: FLNIDS_API_KEY
+        generateValue: true
+      - key: FLNIDS_MAX_UPLOAD_MB
+        value: "60"
+      - key: WEB_CONCURRENCY
+        value: "1"

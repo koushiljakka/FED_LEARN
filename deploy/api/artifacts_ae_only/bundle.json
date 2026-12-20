@@ -127,5 +127,6 @@
     "source_model": "ae_federated_iid.pt",
     "note": "V1 FedAvg IID, 5 clients x 5 rounds x 3 local epochs, grouped split (results_grouped/ae_federated_iid.pt)"
   },
-  "notes": "Scores are anomaly scores, not attack probabilities. benign_percentile is the share of benign validation traffic scoring lower. Threshold picked from benign validation rows only."
+  "notes": "Scores are anomaly scores, not attack probabilities. benign_percentile is the share of benign validation traffic scoring lower. Threshold picked from benign validation rows only.",
+  "model_npz": "model.npz"
 }

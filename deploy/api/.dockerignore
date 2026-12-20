@@ -2,10 +2,12 @@ build/
 tests/
 tools/
 .github/
+api-env/
+artifacts_*/
+artifacts/*.pt
 **/__pycache__/
 *.pyc
 .pytest_cache/
 *.csv
 *.parquet
-.venv/
-*-env/
+*.zip

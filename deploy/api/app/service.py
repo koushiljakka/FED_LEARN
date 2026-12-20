@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from . import drift
-from .model import load_autoencoder, load_classifier
+from .npnet import NumpyNet
 from .preprocess import Preprocessor
 from .scoring import Calibrator, classifier_probs, residuals, score_from_residuals
 
@@ -28,7 +28,8 @@ class Detector:
             raise FileNotFoundError(f"{bundle_path} not found. Run tools/fit_artifacts.py first.")
         self.bundle = json.loads(bundle_path.read_text())
         b = self.bundle
-        self.model = load_autoencoder(self.dir / b.get("model_file", "model.pt"), b.get("activations"))
+        self.model = self._load_net(b.get("model_npz"), b.get("model_file", "model.pt"),
+                                    "autoencoder", b.get("activations"))
         self.pre = Preprocessor.load(self.dir / b.get("preproc_file", "preproc.joblib"),
                                      b.get("features"), b.get("pre_transform", "none"),
                                      b.get("clip"))
@@ -42,7 +43,8 @@ class Detector:
         cal = b.get("calibration_file")
         self.calibrator = Calibrator(np.load(self.dir / cal)) if cal else None
         clf = b.get("classifier")
-        self.classifier = load_classifier(self.dir / clf["file"]) if clf else None
+        self.classifier = (self._load_net(clf.get("npz"), clf["file"], "classifier")
+                           if clf else None)
         self.clf_calibrator = (Calibrator(np.load(self.dir / clf["calibration_file"]))
                                if clf else None)
         if self.classifier is not None and self.calibrator is None:
@@ -51,6 +53,16 @@ class Detector:
         self.design_fpr = float(b.get("operating_point", {}).get("target_fpr", 0.05))
         ref = b.get("drift_reference_file")
         self.drift_ref = json.loads((self.dir / ref).read_text()) if ref else None
+
+    def _load_net(self, npz: str | None, pt: str, kind: str, activations: dict | None = None):
+        """Prefer the torch-free .npz export; fall back to the .pt checkpoint (needs torch)."""
+        if npz and (self.dir / npz).exists():
+            return NumpyNet.load(self.dir / npz)
+        from .model import load_autoencoder, load_classifier  # imports torch
+
+        if kind == "autoencoder":
+            return load_autoencoder(self.dir / pt, activations)
+        return load_classifier(self.dir / pt)
 
     # ------------------------------------------------------------------ info
     def info(self) -> dict:

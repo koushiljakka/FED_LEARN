@@ -95,7 +95,8 @@
       1
     ],
     "source": "clf_fedavg.pt",
-    "note": "FedAvg MLP trained on the val_fit half; calibrated on val_select benign"
+    "note": "FedAvg MLP trained on the val_fit half; calibrated on val_select benign",
+    "npz": "classifier.npz"
   },
   "threshold": 0.9946002699865006,
   "operating_point": {
@@ -139,5 +140,6 @@
     "source_model": "ae_federated_iid.pt",
     "note": "Hybrid: V1 FedAvg-IID autoencoder (results_grouped/ae_federated_iid.pt) + FedAvg MLP, 5 IID clients, 10 rounds x 2 epochs (results_hybrid/iid/clf_fedavg.pt)"
   },
-  "notes": "anomaly_score: autoencoder score (not a probability). benign_percentile: share of benign validation traffic with a lower autoencoder score. In hybrid mode, attack_probability comes from the federated MLP and a flow is flagged when max(benign_percentile, attack_percentile) >= threshold. Threshold picked from benign validation rows only."
+  "notes": "anomaly_score: autoencoder score (not a probability). benign_percentile: share of benign validation traffic with a lower autoencoder score. In hybrid mode, attack_probability comes from the federated MLP and a flow is flagged when max(benign_percentile, attack_percentile) >= threshold. Threshold picked from benign validation rows only.",
+  "model_npz": "model.npz"
 }

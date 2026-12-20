@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import logging
 import os
+import tempfile
 import secrets
 import time
 from contextlib import asynccontextmanager
@@ -27,7 +28,9 @@ from .service import Detector
 
 log = logging.getLogger("flnids")
 MAX_JSON_RECORDS = 10_000
-MAX_UPLOAD_BYTES = 200 * 1024 * 1024
+MAX_UPLOAD_BYTES = int(float(os.environ.get("FLNIDS_MAX_UPLOAD_MB", "200")) * 1024 * 1024)
+CSV_CHUNK_ROWS = int(os.environ.get("FLNIDS_CSV_CHUNK_ROWS", "20000"))
+DRIFT_MAX_ROWS = 50_000
 
 state: dict[str, Any] = {"detector": None, "error": None,
                          "stats": {"requests": 0, "rows": 0, "suspicious": 0, "not_scored": 0}}
@@ -68,12 +71,20 @@ def _track(summary: dict) -> None:
     s["not_scored"] += summary["not_scored"]
 
 
-async def _read_csv(file: UploadFile) -> pd.DataFrame:
+async def _read_upload(file: UploadFile) -> bytes:
     raw = await file.read()
     if len(raw) > MAX_UPLOAD_BYTES:
-        raise HTTPException(413, "File too large (limit 200 MB); split it into batches")
+        raise HTTPException(413, f"File too large (limit {MAX_UPLOAD_BYTES // 2**20} MB); "
+                                 "split it into batches")
+    return raw
+
+
+def _csv_chunks(raw: bytes):
+    """Read the CSV in fixed-size row chunks so memory stays flat for large files."""
     try:
-        return pd.read_csv(io.BytesIO(raw), low_memory=False)
+        yield from pd.read_csv(io.BytesIO(raw), low_memory=False, chunksize=CSV_CHUNK_ROWS)
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(400, f"Could not parse CSV: {exc}") from exc
 
@@ -123,27 +134,46 @@ def score(req: ScoreRequest):
 @app.post("/score/csv", dependencies=[Depends(require_key)])
 async def score_csv(file: UploadFile = File(...)):
     det = _detector()
-    df = await _read_csv(file)
-    try:
-        out, summary = det.score_frame(df)
-    except ValueError as exc:
-        raise HTTPException(422, str(exc)) from exc
-    _track(summary)
-    merged = pd.concat([df.reset_index(drop=True), out], axis=1)
-    buf = io.StringIO()
-    merged.to_csv(buf, index=False)
-    buf.seek(0)
+    raw = await _read_upload(file)
+    total = {"rows": 0, "scored": 0, "not_scored": 0, "suspicious": 0}
+    spool = tempfile.SpooledTemporaryFile(max_size=8 * 2**20, mode="w+", newline="")
+    first = True
+    for chunk in _csv_chunks(raw):
+        try:
+            out, summary = det.score_frame(chunk)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        pd.concat([chunk.reset_index(drop=True), out], axis=1).to_csv(spool, index=False, header=first)
+        first = False
+        for k in total:
+            total[k] += summary[k]
+    del raw
+    total["flag_rate"] = round(total["suspicious"] / total["scored"], 5) if total["scored"] else 0.0
+    _track(total)
+    spool.seek(0)
+
+    def stream():
+        try:
+            while block := spool.read(1 << 20):
+                yield block
+        finally:
+            spool.close()
+
     name = (file.filename or "flows.csv").rsplit(".", 1)[0] + "_scored.csv"
     headers = {"Content-Disposition": f'attachment; filename="{name}"',
-               "X-Rows": str(summary["rows"]), "X-Suspicious": str(summary["suspicious"]),
-               "X-Not-Scored": str(summary["not_scored"])}
-    return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv", headers=headers)
+               "X-Rows": str(total["rows"]), "X-Suspicious": str(total["suspicious"]),
+               "X-Not-Scored": str(total["not_scored"])}
+    return StreamingResponse(stream(), media_type="text/csv", headers=headers)
 
 
 @app.post("/drift", dependencies=[Depends(require_key)])
 async def drift_check(file: UploadFile = File(...)):
+    """Drift on up to 50k rows (an even sample across the file)."""
     det = _detector()
-    df = await _read_csv(file)
+    raw = await _read_upload(file)
+    frac = min(1.0, DRIFT_MAX_ROWS / max(raw.count(b"\n") - 1, 1))
+    parts = [chunk.sample(frac=frac, random_state=0) if frac < 1 else chunk for chunk in _csv_chunks(raw)]
+    df = pd.concat(parts, ignore_index=True)
     try:
         return det.drift_frame(df)
     except ValueError as exc:
