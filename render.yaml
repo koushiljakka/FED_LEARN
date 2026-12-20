@@ -16,6 +16,6 @@ services:
       - key: FLNIDS_API_KEY
         generateValue: true
       - key: FLNIDS_MAX_UPLOAD_MB
-        value: "60"
+        value: "100"
       - key: WEB_CONCURRENCY
         value: "1"

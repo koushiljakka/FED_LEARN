@@ -10,12 +10,14 @@
 """
 from __future__ import annotations
 
+import gzip
 import io
 import logging
 import os
 import tempfile
 import secrets
 import time
+import zipfile
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -73,15 +75,39 @@ def _track(summary: dict) -> None:
 
 
 def _upload_handle(file: UploadFile):
-    """The uploaded file as Starlette spooled it (on disk past 1 MB): never read whole into RAM."""
+    """The uploaded file as Starlette spooled it (on disk past 1 MB): never read whole into RAM.
+
+    .csv.gz and .zip uploads are decompressed on the fly. CIC-IDS2017 CSVs shrink about
+    8-10x, so a 225 MB day file uploads as ~25 MB. The size limit applies to the upload."""
     f = file.file
     f.seek(0, 2)
     size = f.tell()
     f.seek(0)
     if size > MAX_UPLOAD_BYTES:
-        raise HTTPException(413, f"File too large (limit {MAX_UPLOAD_BYTES // 2**20} MB); "
-                                 "split it into batches")
+        raise HTTPException(413, f"File too large (limit {MAX_UPLOAD_BYTES // 2**20} MB). "
+                                 "Upload it compressed (.zip or .csv.gz) or split it")
+    magic = f.read(4)
+    f.seek(0)
+    if magic[:2] == b"\x1f\x8b":
+        return gzip.GzipFile(fileobj=f, mode="rb")
+    if magic == b"PK\x03\x04":
+        try:
+            zf = zipfile.ZipFile(f)
+            names = [n for n in zf.namelist() if not n.endswith("/")]
+        except zipfile.BadZipFile as exc:
+            raise HTTPException(400, f"Bad zip file: {exc}") from exc
+        csvs = [n for n in names if n.lower().endswith(".csv")] or names
+        if len(csvs) != 1:
+            raise HTTPException(400, f"Zip must contain exactly one CSV, found {len(csvs)}")
+        return zf.open(csvs[0])
     return f
+
+
+def _count_lines(file: UploadFile) -> int:
+    src = _upload_handle(file)
+    n = sum(block.count(b"\n") for block in iter(lambda: src.read(1 << 20), b""))
+    file.file.seek(0)
+    return n
 
 
 def _csv_chunks(f):
@@ -249,9 +275,8 @@ async def score_summary(file: UploadFile = File(...), top: int = 10):
 async def drift_check(file: UploadFile = File(...)):
     """Drift on up to 20k rows (an even sample across the file)."""
     det = _detector()
+    n_lines = _count_lines(file)
     src = _upload_handle(file)
-    n_lines = sum(block.count(b"\n") for block in iter(lambda: src.read(1 << 20), b""))
-    src.seek(0)
     frac = min(1.0, DRIFT_MAX_ROWS / max(n_lines - 1, 1))
     parts = [chunk.sample(frac=frac, random_state=0) if frac < 1 else chunk for chunk in _csv_chunks(src)]
     df = pd.concat(parts, ignore_index=True)

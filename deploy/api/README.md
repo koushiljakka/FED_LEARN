@@ -100,6 +100,8 @@ curl.exe -F "file=@..\..\data\raw\Friday-WorkingHours-Morning.pcap_ISCX.csv" `
 
 How the input is handled:
 
+- **Compressed uploads:** `.zip` (one CSV inside) and `.csv.gz` files are decompressed on the fly. The upload limit applies to the compressed size, so big CIC-IDS2017 day files (Wednesday is 225 MB) fit as a zip of about 60 MB.
+
 - Raw CIC-IDS2017 headers with leading spaces are accepted.
 - Rows with missing or infinite values come back as `not_scored`. The rest of the batch is still scored.
 - Missing feature columns return HTTP 422 with the list of columns.

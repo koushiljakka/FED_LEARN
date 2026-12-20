@@ -129,3 +129,22 @@ def test_score_summary(client, demo_bundle):
     assert s["by_label"]["DDoS"]["flagged_rate"] > s["by_label"]["BENIGN"]["flagged_rate"]
     assert 0 < len(s["top_suspicious"]) <= 10
     assert sum(s["detected_by"].values()) == s["suspicious"]
+
+
+def test_compressed_uploads(client, demo_bundle, tmp_path):
+    import gzip
+    import zipfile
+
+    raw = pd.read_csv(demo_bundle["sample_csv"]).to_csv(index=False).encode()
+    gz = gzip.compress(raw)
+    zpath = tmp_path / "flows.zip"
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("flows.csv", raw)
+    for name, body in (("flows.csv.gz", gz), ("flows.zip", zpath.read_bytes())):
+        r = client.post("/score/summary", files={"file": (name, body, "application/octet-stream")})
+        assert r.status_code == 200, (name, r.text)
+        assert r.json()["rows"] == 400
+        r = client.post("/drift", files={"file": (name, body, "application/octet-stream")})
+        assert r.status_code == 200 and r.json()["rows"] == 400
+    r = client.post("/score/csv", files={"file": ("flows.csv.gz", gz, "application/gzip")})
+    assert r.status_code == 200 and r.headers["X-Rows"] == "400"
