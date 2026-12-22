@@ -1,8 +1,9 @@
 {
-  "name": "hybrid-fedavg-iid",
-  "version": "v3.0",
-  "created": "2026-12-20T12:46:59",
+  "name": "hybrid-fedavg-secagg",
+  "version": "v4.0",
+  "created": "2026-12-22T20:42:37",
   "model_file": "model.pt",
+  "model_npz": "model.npz",
   "preproc_file": "preproc.joblib",
   "features": [
     "Flow Duration",
@@ -87,6 +88,7 @@
   "calibration_file": "calib_scores.npy",
   "classifier": {
     "file": "classifier.pt",
+    "npz": "classifier.npz",
     "calibration_file": "clf_calib.npy",
     "layer_sizes": [
       68,
@@ -94,52 +96,50 @@
       32,
       1
     ],
-    "source": "clf_fedavg.pt",
-    "note": "FedAvg MLP trained on the val_fit half; calibrated on val_select benign",
-    "npz": "classifier.npz"
+    "source": "clf_fedavg_secagg.pt",
+    "note": "FedAvg MLP trained on the val_fit half; calibrated on val_select benign"
   },
-  "threshold": 0.9946002699865006,
+  "threshold": 0.9946502674866257,
   "operating_point": {
     "name": "benign_val_fpr_0.01",
     "target_fpr": 0.01
   },
   "drift_reference_file": "drift_ref.json",
   "metrics": {
-    "val_benign_fpr": 0.01008025208534227,
-    "val_recall": 0.9932,
+    "val_benign_fpr": 0.010059174715587241,
+    "val_recall": 0.9929,
     "val_precision": 0.9777,
-    "val_f1": 0.9854,
+    "val_f1": 0.9852,
     "val_pr_auc": 0.9988,
     "grouped_test": {
       "rows": 547392,
       "attacks": 168111,
       "pr_auc": 0.9988,
-      "precision": 0.9778,
-      "recall": 0.9931,
-      "f1": 0.9854,
+      "precision": 0.9777,
+      "recall": 0.9928,
+      "f1": 0.9852,
       "fpr": 0.01,
       "per_attack_recall": {
-        "Bot": 0.7748,
-        "DDoS": 0.9992,
-        "DoS GoldenEye": 0.9846,
+        "Bot": 0.772,
+        "DDoS": 0.9991,
+        "DoS GoldenEye": 0.9839,
         "DoS Hulk": 0.9938,
         "DoS Slowhttptest": 0.9962,
-        "DoS slowloris": 0.9944,
-        "FTP-Patator": 0.9909,
+        "DoS slowloris": 0.9918,
+        "FTP-Patator": 0.9895,
         "Heartbleed": 1.0,
-        "Infiltration": 0.4444,
-        "PortScan": 0.9708,
+        "Infiltration": 0.8333,
+        "PortScan": 0.9686,
         "SSH-Patator": 0.9261,
-        "Web Attack - Brute Force": 0.8707,
+        "Web Attack - Brute Force": 0.834,
         "Web Attack - Sql Injection": 0.1818,
-        "Web Attack - XSS": 0.9448
+        "Web Attack - XSS": 0.9387
       }
     }
   },
   "training": {
-    "source_model": "ae_federated_iid.pt",
-    "note": "Hybrid: V1 FedAvg-IID autoencoder (results_grouped/ae_federated_iid.pt) + FedAvg MLP, 5 IID clients, 10 rounds x 2 epochs (results_hybrid/iid/clf_fedavg.pt)"
+    "source_model": "ae_fedavg_secagg.pt",
+    "note": "Hybrid, both networks trained with Flower over TLS + SecAgg+ (5 SuperNodes, IID): autoencoder 5 rounds x 3 epochs (v2/outputs/ae_fedavg_secagg.pt), MLP 10 rounds x 2 epochs (v2/outputs/clf_fedavg_secagg.pt)"
   },
-  "notes": "anomaly_score: autoencoder score (not a probability). benign_percentile: share of benign validation traffic with a lower autoencoder score. In hybrid mode, attack_probability comes from the federated MLP and a flow is flagged when max(benign_percentile, attack_percentile) >= threshold. Threshold picked from benign validation rows only.",
-  "model_npz": "model.npz"
+  "notes": "anomaly_score: autoencoder score (not a probability). benign_percentile: share of benign validation traffic with a lower autoencoder score. In hybrid mode, attack_probability comes from the federated MLP and a flow is flagged when max(benign_percentile, attack_percentile) >= threshold. Threshold picked from benign validation rows only."
 }

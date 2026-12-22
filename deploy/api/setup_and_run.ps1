@@ -2,23 +2,25 @@
 # Put this folder at:  FED LEARN\deploy\api\
 # Run from it:         powershell -ExecutionPolicy Bypass -File .\setup_and_run.ps1
 #
-# artifacts\ already holds the frozen FedAvg-IID bundle (built 20 Dec 2026). Pass
-# -Refreeze only to rebuild it, e.g. for the v2 SecAgg+ model:
-#   .\setup_and_run.ps1 -Refreeze -Model ..\..\v2\outputs\ae_fedavg_secagg.pt -Name fedavg-secagg-v2
+# artifacts\ already holds the served hybrid bundle (v4.0, 22 Dec 2026): autoencoder and
+# classifier both trained with Flower + TLS + SecAgg+ (v2\outputs). Pass -Refreeze only to
+# rebuild it; the defaults below rebuild exactly that bundle. The previous simulated-FedAvg
+# hybrid is kept in artifacts_hybrid_sim\.
 #
 # Leaves fl-env and every V1/v2 file untouched. Builds a separate api-env and
 # pins torch / scikit-learn / numpy / pandas to fl-env's versions so
 # preproc.joblib and the .pt checkpoint load exactly as they do in V1.
 
 param(
-    [string]$Model   = "..\..\results_grouped\ae_federated_iid.pt",
-    [string]$Classifier = "",   # e.g. ..\..\results_hybrid\iid\clf_fedavg.pt for the hybrid bundle
+    [string]$Model   = "..\..\v2\outputs\ae_fedavg_secagg.pt",
+    [string]$Classifier = "..\..\v2\outputs\clf_fedavg_secagg.pt",   # "" = autoencoder-only bundle
     [string]$Preproc = "..\..\data\processed_grouped\preproc.joblib",
     [string]$Train   = "..\..\data\processed_grouped\train.parquet",
     [string]$Val     = "..\..\data\processed_grouped\val.parquet",
     [ValidateSet("mse", "log1p_norm_residual")][string]$Scorer = "log1p_norm_residual",
     [double]$TargetFpr = 0.01,
-    [string]$Name = "fedavg-iid-v2",
+    [string]$Name = "hybrid-fedavg-secagg",
+    [string]$Version = "v4.0",
     [switch]$Refreeze,
     [switch]$NoServe,
     [int]$Port = 8080   # 8000 is used by the Flower SuperLink in v2\
@@ -57,7 +59,7 @@ if ($Refreeze -or -not (Test-Path artifacts\bundle.json)) {
     if ($Classifier) { $clfArgs = @("--classifier", $Classifier) }
     & $ApiPy tools\fit_artifacts.py --model $Model --preproc $Preproc --train $Train --val $Val @clfArgs `
         --already-scaled yes --pre-transform signed_log1p --clip 5 --sample 0 `
-        --scorer $Scorer --target-fpr $TargetFpr --name $Name
+        --scorer $Scorer --target-fpr $TargetFpr --name $Name --version $Version
     if ($LASTEXITCODE -ne 0) { throw "fit_artifacts failed" }
     & $ApiPy tools\evaluate_bundle.py --parquet ..\..\data\processed_grouped\test.parquet --write-card
 } else { Write-Host "== 3/5 using existing artifacts\bundle.json" -ForegroundColor Cyan }
@@ -68,7 +70,7 @@ if ((Test-Path $raw) -and (Test-Path "..\..\predict.py")) {
     Get-Content $raw -TotalCount 2001 | Set-Content -Encoding ascii build_golden_in.csv
     & $FlEnvPy ..\..\predict.py --input build_golden_in.csv --output build_golden_out.csv `
         --experiment grouped --model fedavg-iid --threshold p95
-    $env:FLNIDS_PARITY_ARTIFACTS = "artifacts"
+    $env:FLNIDS_PARITY_ARTIFACTS = "artifacts_ae_only"   # V1 FedAvg-IID AE: checks preprocessing + scoring vs predict.py
     $env:FLNIDS_PARITY_CSV = "build_golden_out.csv"
     & $ApiPy -m pytest -q tests\test_parity.py
     if ($LASTEXITCODE -ne 0) {

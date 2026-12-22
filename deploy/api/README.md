@@ -15,24 +15,24 @@ FED LEARN\
     api\                                 <- this folder
 ```
 
-## Current model (in `artifacts\`, v3.0 hybrid, frozen 20 Dec 2026)
+## Current model (in `artifacts\`, v4.0 hybrid, frozen 22 Dec 2026)
 
-**Hybrid federated detector.** It has two parts:
+**Hybrid federated detector, both parts trained with Flower over TLS + SecAgg+** (5 SuperNodes, IID):
 
-- **Autoencoder:** the V1 FedAvg-IID model (`results_grouped\ae_federated_iid.pt`), trained on benign traffic only. It flags anything unusual, including unseen attacks.
-- **Classifier:** a FedAvg MLP (`results_hybrid\iid\clf_fedavg.pt`; 5 clients, 10 rounds, 2 local epochs). It recognises known attack families.
+- **Autoencoder:** `v2\outputs\ae_fedavg_secagg.pt` (5 rounds x 3 local epochs), trained on benign traffic only. It flags anything unusual, including unseen attacks.
+- **Classifier:** a FedAvg MLP, `v2\outputs\clf_fedavg_secagg.pt` (10 rounds x 2 local epochs). It recognises known attack families.
 
 Each score becomes its percentile among benign validation flows. A flow is `suspicious` when
 the larger of the two percentiles passes the threshold. The threshold is set at **1% FPR on benign
 validation rows that the classifier never trained on** (the val_select half).
 
-| Grouped test (547,392 rows, evaluated once) | V1 AE (MSE, p95) | AE (Log1p, 1%) | **Hybrid (1%)** |
+| Grouped test (547,392 rows, evaluated once) | V1 AE (MSE, p95) | Hybrid, simulated FedAvg (v3.0) | **Hybrid, SecAgg+ (v4.0, served)** |
 |---|---|---|---|
-| PR-AUC | 0.9527 | 0.9622 | **0.9988** |
-| F1 | 0.8645 | 0.8705 | **0.9854** |
-| Recall | 0.847 | 0.789 | **0.993** |
-| False-positive rate | 4.98% | 1.03% | **1.00%** |
-| Bot / FTP-Patator / SSH-Patator | – | 0 / 0 / 0 | **0.77 / 0.99 / 0.93** |
+| PR-AUC | 0.9527 | 0.9988 | **0.9988** |
+| F1 | 0.8645 | 0.9854 | **0.9852** |
+| Recall | 0.847 | 0.993 | **0.993** |
+| False-positive rate | 4.98% | 1.00% | **1.00%** |
+| Bot / FTP-Patator / SSH-Patator | – | 0.77 / 0.99 / 0.93 | **0.77 / 0.99 / 0.93** |
 
 Every flagged row has a `detected_by` column (`autoencoder`, `classifier` or `both`), so you can
 see which part caught it.
@@ -42,14 +42,15 @@ see which part caught it.
 - **Cross-day test** (train Mon–Wed, test Friday once; `hybrid\cross_day.py`): PR-AUC 0.889, F1 0.815, FPR 6.4%.
   The classifier generalises DoS to DDoS, but not to never-seen Bot or PortScan.
 - The FPR under day shift rises above 1%. Watch `/drift` and re-calibrate on recent benign traffic.
-- Rare classes stay weak: Infiltration 0.44 and Web SQL injection 0.18 on test.
+- Rare classes stay weak: Web SQL injection 0.18 on test; Infiltration (18 test flows) is 0.83, too few flows to trust.
 
-The earlier autoencoder-only bundle is kept in `artifacts_ae_only\`, and the v2 SecAgg+ autoencoder in
-`artifacts_v2_secagg\`. To serve one of them, set `$env:FLNIDS_ARTIFACTS` to its folder before starting.
+Earlier bundles are kept: `artifacts_hybrid_sim\` (v3.0 hybrid, simulated FedAvg), `artifacts_ae_only\`
+(V1 autoencoder only) and `artifacts_v2_secagg\` (SecAgg+ autoencoder only). To serve one of them, set
+`$env:FLNIDS_ARTIFACTS` to its folder before starting.
 
 How the hybrid was verified:
 
-- Autoencoder preprocessing and scores still match V1 `predict.py` (`tests\test_parity.py`).
+- Preprocessing and autoencoder scoring still match V1 `predict.py` (`tests\test_parity.py`, run on `artifacts_ae_only\`).
 - The full Friday-morning CSV scores in about 8 s with 0.76% benign false alarms.
 
 ## Quick start (Windows)
@@ -67,12 +68,13 @@ The script runs five steps:
 4. Runs the parity check against `predict.py`.
 5. Serves on http://127.0.0.1:8080. Interactive docs are at `/docs`. Port 8000 is left free for the Flower SuperLink; use `-Port` to change it.
 
-To serve a different model, e.g. the v2 Flower + SecAgg+ model once its 5-round run is final:
+To rebuild a bundle:
 
 ```powershell
-.\setup_and_run.ps1 -Refreeze -Model ..\..\v2\outputs\ae_fedavg_secagg.pt -Name fedavg-secagg-v2
-# hybrid (default bundle):
-.\setup_and_run.ps1 -Refreeze -Classifier ..\..\results_hybrid\iid\clf_fedavg.pt -Name hybrid-fedavg-iid
+# served bundle (defaults: SecAgg+ autoencoder + SecAgg+ classifier):
+.\setup_and_run.ps1 -Refreeze
+# previous simulated-FedAvg hybrid:
+.\setup_and_run.ps1 -Refreeze -Model ..\..\results_grouped\ae_federated_iid.pt -Classifier ..\..\results_hybrid\iid\clf_fedavg.pt -Name hybrid-fedavg-iid -Version v3.0
 ```
 
 `-Refreeze` rebuilds `artifacts\`. It fits the scorer, calibration, threshold and drift reference on benign

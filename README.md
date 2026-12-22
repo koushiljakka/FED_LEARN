@@ -3,8 +3,8 @@
 A hybrid intrusion detector trained with **federated learning** on CIC-IDS2017 and served as
 a **live REST API**. Both parts of the hybrid (autoencoder and classifier) have also been trained
 as real networked Flower runs with **SecAgg+ over TLS** (V2), and the SecAgg+ hybrid scores the same
-as the simulated one. The deployed bundle still uses the simulated V1 autoencoder and FedAvg
-classifier, and it does not provide end-to-end differential privacy. Training clients are simulated partitions of one public dataset, not independent
+as the simulated one. The live API serves exactly these SecAgg+-trained models. It does not
+provide end-to-end differential privacy, and files sent to it for scoring are processed on that server. Training clients are simulated partitions of one public dataset, not independent
 organizations. CSV files submitted to the hosted scoring API are sent to that service for scoring.
 
 **Live API:** https://fl-nids-api.onrender.com (docs at `/docs`; scoring needs an API key)
