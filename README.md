@@ -1,10 +1,10 @@
 # FL-NIDS: Federated, Privacy-Preserving Network Intrusion Detection
 
 A hybrid intrusion detector trained with **federated learning** on CIC-IDS2017 and served as
-a **live REST API**. The repository also contains a separately evaluated Flower V2 run using
-**SecAgg+ over TLS**. The deployed hybrid bundle combines a V1 FedAvg autoencoder with a
-FedAvg classifier; it is not the V2 SecAgg+ bundle and does not provide end-to-end differential
-privacy. Training clients are simulated partitions of one public dataset, not independent
+a **live REST API**. Both parts of the hybrid (autoencoder and classifier) have also been trained
+as real networked Flower runs with **SecAgg+ over TLS** (V2), and the SecAgg+ hybrid scores the same
+as the simulated one. The deployed bundle still uses the simulated V1 autoencoder and FedAvg
+classifier, and it does not provide end-to-end differential privacy. Training clients are simulated partitions of one public dataset, not independent
 organizations. CSV files submitted to the hosted scoring API are sent to that service for scoring.
 
 **Live API:** https://fl-nids-api.onrender.com (docs at `/docs`; scoring needs an API key)
@@ -50,19 +50,30 @@ All thresholds are chosen on validation data only. Each test split is scored onc
 | Isolation Forest | 0.6617 | 0.2317 |
 
 **2. Real federated training with secure aggregation (V2)**
-Flower, 5 SuperNodes over TLS with SecAgg+, 5 rounds × 3 local epochs, 0 failures.
-Test PR-AUC **0.9521** and p95 F1 **0.8682**, the same as plain FedAvg (0.9527 / 0.8645).
-**Encrypting the updates cost no accuracy.**
+Flower, 5 SuperNodes as separate processes over TLS, SecAgg+ (server only sees the sum of updates).
+
+| Model | Rounds × local epochs | Time | Result | Simulated FedAvg |
+|---|---|---|---|---|
+| Autoencoder | 5 × 3 | 905 s | PR-AUC **0.9521**, p95 F1 **0.8682** | 0.9527 / 0.8645 |
+| Classifier (hybrid MLP) | 10 × 2 | 964 s | F1 **0.9860** at 1% FPR | 0.9867 |
+
+All 75 training updates were aggregated (3 evaluation-only replies failed in the classifier's first round).
+**Masking the updates with SecAgg+ cost no measurable accuracy.**
 
 **3. Hybrid detector (grouped test, 1% FPR)**
 
-| | Autoencoder only | **Hybrid** |
-|---|---|---|
-| PR-AUC | 0.962 | **0.999** |
-| F1 | 0.871 | **0.985** |
-| Recall | 0.789 | **0.993** |
-| Macro attack recall | 0.395 | **0.862** |
-| Bot / FTP-Patator / SSH-Patator | 0 / 0 / 0 | **0.77 / 0.99 / 0.93** |
+| | Autoencoder only | **Hybrid** (simulated FedAvg) | **Hybrid, all SecAgg+** (V2) |
+|---|---|---|---|
+| PR-AUC | 0.962 | **0.999** | **0.999** |
+| F1 | 0.870 | **0.985** | **0.985** |
+| Recall | 0.788 | **0.993** | **0.993** |
+| False-positive rate | 1.0% | 1.0% | 1.0% |
+| Macro attack recall | 0.395 | **0.862** | **0.886** |
+| Bot / FTP-Patator / SSH-Patator | 0 / 0 / 0 | **0.77 / 0.99 / 0.93** | **0.77 / 0.99 / 0.93** |
+
+The SecAgg+ hybrid's higher macro recall comes almost entirely from Infiltration (15 of 18 test flows
+instead of 8), which is too few flows to count as a real improvement. Details:
+`v2/outputs/results_hybrid_secagg.json` (written by `v2/eval_hybrid_secagg.py`).
 
 **4. Non-IID: each attack family exists on only one client** (3 seeds, mean ± sd)
 
@@ -89,7 +100,8 @@ and the autoencoder still covers part of that gap.
   because the original training split is benign-only by design.
 - False alarms rise under day-to-day shift (6.4% on Friday). `/drift` detects this, and the threshold should be recalibrated.
 - The optional DP-SGD extension did not reach its utility target (best 0.5805 vs 0.6255 macro recall)
-  and is reported as a negative result. SecAgg+ protects updates in transit; it is not differential privacy.
+  and is reported as a negative result. SecAgg+ hides each client's update from the server; it is not differential privacy.
+- SecAgg+ was run for the IID setting. The attack-skew, FedProx and cross-day studies use in-process simulation.
 
 ## Quick start
 
@@ -106,7 +118,9 @@ powershell -ExecutionPolicy Bypass -File .\setup_and_run.ps1   # http://127.0.0.
 **Reproduce the experiments:**
 ```powershell
 powershell -ExecutionPolicy Bypass -File run_project.ps1                          # V1
-cd v2; $env:PYTHONUTF8 = "1"; .\run_network_fl.ps1 -Rounds 5 -LocalEpochs 3        # V2 SecAgg+
+cd v2; $env:PYTHONUTF8 = "1"; .\run_network_fl.ps1 -Rounds 5 -LocalEpochs 3        # V2 SecAgg+ autoencoder
+.\run_network_fl.ps1 -Model clf                                                     # V2 SecAgg+ classifier (10 x 2)
+.\v2-env\Scripts\python.exe eval_hybrid_secagg.py; cd ..                           # hybrid from the SecAgg+ models
 python hybrid\hybrid_fl.py --final                                                  # hybrid, IID
 python hybrid\cross_day.py --final                                                  # cross-day
 ```
