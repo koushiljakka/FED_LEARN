@@ -10,6 +10,7 @@ from flwr.client import ClientApp, NumPyClient
 from flwr.client.mod import secaggplus_mod
 from flwr.common import Context
 
+from fl_nids.clf_task import clf_bce, load_clf_client_data, make_clf, train_clf_local
 from fl_nids.task import (
     Autoencoder,
     anomaly_scores,
@@ -78,6 +79,51 @@ class NIDSClient(NumPyClient):
         return mean_mse, scaled_weight, {"benign_recon_mse": mean_mse}
 
 
+class ClfClient(NumPyClient):
+    """Hybrid-detector classifier client (labelled val_fit share, weighted BCE)."""
+
+    def __init__(self, x, y, partition_id, local_epochs, batch_size, learning_rate,
+                 weight_scale_divisor, seed):
+        self.model = make_clf(x.shape[1])
+        self.x, self.y = x, y
+        self.partition_id = partition_id
+        self.local_epochs = local_epochs
+        self.batch_size = batch_size
+        self.learning_rate = learning_rate
+        self.weight_scale_divisor = max(1, int(weight_scale_divisor))
+        self.seed = seed
+
+    def _weight(self) -> int:
+        # ~55k rows per client -> weight ~55, far below SecAgg+ max_weight=1000
+        return max(1, int(round(len(self.x) / self.weight_scale_divisor)))
+
+    def get_parameters(self, config):
+        return get_weights(self.model)
+
+    def fit(self, parameters, config):
+        set_weights(self.model, parameters)
+        server_round = int(config.get("server_round", 1))
+        loss = train_clf_local(
+            self.model, self.x, self.y,
+            epochs=self.local_epochs,
+            learning_rate=self.learning_rate,
+            batch_size=self.batch_size,
+            # same seed schedule as hybrid_fl.fedavg: seed + 100*r + c (r from 0)
+            seed=self.seed + 100 * (server_round - 1) + self.partition_id,
+        )
+        return get_weights(self.model), self._weight(), {
+            "client_id": self.partition_id,
+            "local_train_bce": float(loss),
+            "raw_num_rows": int(len(self.x)),
+            "num_attacks": int(self.y.sum()),
+        }
+
+    def evaluate(self, parameters, config):
+        set_weights(self.model, parameters)
+        bce = clf_bce(self.model, self.x, self.y)
+        return bce, self._weight(), {"bce": bce}
+
+
 def client_fn(context: Context):
     run_cfg = dict(context.run_config)
     env_override = os.environ.get("FL_NIDS_V2_CONFIG")
@@ -90,6 +136,18 @@ def client_fn(context: Context):
 
     partition_id = int(node_cfg.get("partition-id", 0))
     num_partitions = int(node_cfg.get("num-partitions", 5))
+
+    seed = int(run_cfg.get("seed", 42))
+    if str(run_cfg.get("model", "ae")) == "clf":
+        x, y = load_clf_client_data(data_dir, partition_id, num_partitions, seed)
+        return ClfClient(
+            x, y, partition_id,
+            local_epochs=int(run_cfg.get("local-epochs", 2)),
+            batch_size=int(run_cfg.get("batch-size", 1024)),
+            learning_rate=float(run_cfg.get("learning-rate", 0.001)),
+            weight_scale_divisor=int(run_cfg.get("weight-scale-divisor", 1000)),
+            seed=seed,
+        ).to_client()
 
     x_client, n_features = load_client_data(
         data_dir=data_dir,

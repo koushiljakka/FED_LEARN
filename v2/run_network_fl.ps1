@@ -5,12 +5,19 @@ param(
     [int]$BatchSize = 512,
     [double]$LearningRate = 0.001,
     [ValidateSet('iid', 'feature-skew')][string]$Partition = 'iid',
+    [ValidateSet('ae', 'clf')][string]$Model = 'ae',
     [switch]$Plain,
     [int]$SuperLinkPort = 8000,
     [int]$BaseNodePort = 9094
 )
 
 $ErrorActionPreference = 'Stop'
+# Classifier defaults match hybrid/hybrid_fl.py (10 rounds x 2 local epochs, batch 1024)
+if ($Model -eq 'clf') {
+    if (-not $PSBoundParameters.ContainsKey('Rounds')) { $Rounds = 10 }
+    if (-not $PSBoundParameters.ContainsKey('LocalEpochs')) { $LocalEpochs = 2 }
+    if (-not $PSBoundParameters.ContainsKey('BatchSize')) { $BatchSize = 1024 }
+}
 $v2Root = (Resolve-Path -LiteralPath $PSScriptRoot).Path
 $scriptsDir = Join-Path $v2Root 'v2-env\Scripts'
 $python = Join-Path $scriptsDir 'python.exe'
@@ -64,6 +71,7 @@ batch-size = $BatchSize
 learning-rate = $LearningRate
 partition = "$Partition"
 use-secagg = $useSecAggToml
+model = "$Model"
 "@ | Set-Content -LiteralPath $overridePath -Encoding ascii
 
 $env:PATH = "$scriptsDir;$env:PATH"
@@ -146,7 +154,7 @@ try {
     }
 
     $modeLabel = if ($useSecAgg) { 'SecAgg+' } else { 'Plain FedAvg' }
-    Write-Host "Submitting Flower run ($modeLabel, clients=$NumClients, rounds=$Rounds, local_epochs=$LocalEpochs, partition=$Partition)..."
+    Write-Host "Submitting Flower run ($modeLabel, model=$Model, clients=$NumClients, rounds=$Rounds, local_epochs=$LocalEpochs, partition=$Partition)..."
     & $flwrExe run . local-tls --stream --run-config $overridePath
     $runExit = $LASTEXITCODE
     if ($runExit -ne 0) {

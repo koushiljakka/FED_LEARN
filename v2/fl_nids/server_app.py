@@ -12,7 +12,15 @@ from flwr.server import LegacyContext, ServerApp, ServerConfig
 from flwr.server.strategy import FedAvg
 from flwr.server.workflow import DefaultWorkflow, SecAggPlusWorkflow
 
+from fl_nids.clf_task import make_clf
 from fl_nids.task import Autoencoder, evaluate_on_splits, get_weights, load_split, set_weights
+
+
+def _weighted_bce_average(metrics):
+    total = sum(num for num, _ in metrics)
+    if total == 0:
+        return {}
+    return {"weighted_bce": sum(num * float(m.get("bce", 0.0)) for num, m in metrics) / total}
 
 
 def _weighted_mse_average(metrics):
@@ -30,8 +38,11 @@ def _weighted_mse_average(metrics):
 class ArtifactFedAvg(FedAvg):
     """FedAvg wrapper that records round timings and saves the final global model."""
 
-    def __init__(self, n_features: int, data_dir: Path, output_dir: Path, use_secagg: bool, **kwargs):
+    def __init__(self, n_features: int, data_dir: Path, output_dir: Path, use_secagg: bool,
+                 model_kind: str = "ae", **kwargs):
         super().__init__(**kwargs)
+        self.model_kind = model_kind
+        self.eval_history: list[dict] = []
         self.n_features = n_features
         self.data_dir = data_dir
         self.output_dir = output_dir
@@ -54,6 +65,37 @@ class ArtifactFedAvg(FedAvg):
             )
         return aggregated, metrics
 
+    def aggregate_evaluate(self, server_round, results, failures):
+        loss, metrics = super().aggregate_evaluate(server_round, results, failures)
+        if loss is not None:
+            self.eval_history.append({"round": int(server_round), "loss": float(loss), **(metrics or {})})
+        return loss, metrics
+
+    def save_classifier(self, num_rounds: int, run_config: dict) -> dict:
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        model = make_clf(self.n_features)
+        if self.latest_parameters is not None:
+            set_weights(model, parameters_to_ndarrays(self.latest_parameters))
+        tag = "secagg" if self.use_secagg else "plain"
+        checkpoint_path = self.output_dir / f"clf_fedavg_{tag}.pt"
+        torch.save(model.state_dict(), checkpoint_path)
+        summary = {
+            "framework": "Flower (flwr)",
+            "model": "hybrid classifier MLP 68-64-32-1 (weighted BCE)",
+            "secure_aggregation": "SecAgg+ (Shamir secret sharing + masking)" if self.use_secagg else "disabled",
+            "checkpoint": str(checkpoint_path),
+            "num_rounds": int(num_rounds),
+            "local_epochs": int(run_config.get("local-epochs", 2)),
+            "batch_size": int(run_config.get("batch-size", 1024)),
+            "learning_rate": float(run_config.get("learning-rate", 0.001)),
+            "training_data": "val_fit half of val.parquet, IID over clients (same as hybrid_fl.py)",
+            "total_elapsed_seconds": round(time.perf_counter() - self._start_time, 2),
+            "round_history": self.round_history,
+            "eval_history": self.eval_history,
+        }
+        (self.output_dir / f"results_clf_{tag}.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        return summary
+
     def save_and_evaluate(self, num_rounds: int, run_config: dict) -> dict:
         self.output_dir.mkdir(parents=True, exist_ok=True)
         model = Autoencoder(self.n_features)
@@ -73,6 +115,7 @@ class ArtifactFedAvg(FedAvg):
             "partition": str(run_config.get("partition", "iid")),
             "total_elapsed_seconds": round(time.perf_counter() - self._start_time, 2),
             "round_history": self.round_history,
+            "eval_history": self.eval_history,
             "metrics": eval_metrics,
         }
         report_name = "results_secagg.json" if self.use_secagg else "results_plain.json"
@@ -100,6 +143,9 @@ def main(grid, context: Context) -> None:
     min_clients = int(run_cfg.get("min-clients", 5))
     use_secagg = bool(run_cfg.get("use-secagg", True))
     seed = int(run_cfg.get("seed", 42))
+    model_kind = str(run_cfg.get("model", "ae"))
+    if model_kind not in ("ae", "clf"):
+        raise ValueError(f"model must be 'ae' or 'clf', got {model_kind!r}")
 
     # Read feature dimension without modifying any V1 files.
     x_sample, _, _ = load_split(data_dir / "train.parquet")
@@ -107,7 +153,7 @@ def main(grid, context: Context) -> None:
     del x_sample
 
     torch.manual_seed(seed)
-    init_model = Autoencoder(n_features)
+    init_model = make_clf(n_features) if model_kind == "clf" else Autoencoder(n_features)
     initial_parameters = ndarrays_to_parameters(get_weights(init_model))
 
     strategy = ArtifactFedAvg(
@@ -115,6 +161,7 @@ def main(grid, context: Context) -> None:
         data_dir=data_dir,
         output_dir=output_dir,
         use_secagg=use_secagg,
+        model_kind=model_kind,
         fraction_fit=1.0,
         fraction_evaluate=1.0,
         min_fit_clients=min_clients,
@@ -122,7 +169,9 @@ def main(grid, context: Context) -> None:
         min_available_clients=min_clients,
         initial_parameters=initial_parameters,
         on_fit_config_fn=lambda server_round: {"server_round": server_round},
-        evaluate_metrics_aggregation_fn=_weighted_mse_average,
+        evaluate_metrics_aggregation_fn=(
+            _weighted_bce_average if model_kind == "clf" else _weighted_mse_average
+        ),
     )
 
     legacy_context = LegacyContext(
@@ -145,6 +194,16 @@ def main(grid, context: Context) -> None:
         workflow = DefaultWorkflow()
 
     workflow(grid, legacy_context)
+    if model_kind == "clf":
+        summary = strategy.save_classifier(num_rounds=num_rounds, run_config=dict(run_cfg))
+        last = summary["eval_history"][-1]["loss"] if summary["eval_history"] else float("nan")
+        print(
+            f"[V2 {'SecAgg+' if use_secagg else 'Plain'} FedAvg classifier] rounds={num_rounds} | "
+            f"final weighted BCE={last:.5f} | {summary['total_elapsed_seconds']}s | "
+            f"Saved -> {summary['checkpoint']}"
+        )
+        print("Next: .\\v2-env\\Scripts\\python.exe eval_hybrid_secagg.py")
+        return
     summary = strategy.save_and_evaluate(num_rounds=num_rounds, run_config=dict(run_cfg))
     p95 = summary["metrics"]["p95"]
     print(

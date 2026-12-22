@@ -32,6 +32,7 @@ serverapp = "fl_nids.server_app:app"
 clientapp = "fl_nids.client_app:app"
 
 [tool.flwr.app.config]
+model = "ae"              # "ae" = benign autoencoder, "clf" = hybrid classifier MLP
 num-server-rounds = 5
 min-clients = 5
 local-epochs = 3
