@@ -81,7 +81,10 @@ instead of 8), which is too few flows to count as a real improvement. Details:
 |---|---|---|
 | FedAvg | 0.980 ± 0.001 | 0.815 ± 0.025 |
 | FedProx (μ = 0.01) | 0.979 ± 0.003 | 0.836 ± 0.031 |
-| Any single client alone | – | 0.44 – 0.62 |
+
+Like-for-like check (seed 42, 30 rounds × 1 local epoch, validation split): the federated hybrid reaches
+macro recall 0.68 (F1 0.977), while each client trained alone for the same 30 epochs reaches only
+0.44 – 0.62 (F1 0.82 – 0.94).
 
 **5. Unseen day (train Mon–Wed, threshold on Thursday, test Friday)**
 
