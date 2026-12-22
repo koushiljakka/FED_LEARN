@@ -1,8 +1,11 @@
 # FL-NIDS: Federated, Privacy-Preserving Network Intrusion Detection
 
-A hybrid intrusion detector trained with **federated learning** on CIC-IDS2017. Raw traffic
-never leaves a client. Model updates are protected with **SecAgg+ over TLS**, and the final
-detector is served as a **live REST API**.
+A hybrid intrusion detector trained with **federated learning** on CIC-IDS2017 and served as
+a **live REST API**. The repository also contains a separately evaluated Flower V2 run using
+**SecAgg+ over TLS**. The deployed hybrid bundle combines a V1 FedAvg autoencoder with a
+FedAvg classifier; it is not the V2 SecAgg+ bundle and does not provide end-to-end differential
+privacy. Training clients are simulated partitions of one public dataset, not independent
+organizations. CSV files submitted to the hosted scoring API are sent to that service for scoring.
 
 **Live API:** https://fl-nids-api.onrender.com (docs at `/docs`; scoring needs an API key)
 
